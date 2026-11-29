@@ -37,3 +37,18 @@ Every future build delivery must include a plain-text installation guide as a do
 - Current scope is the Raspberry Pi server only. Android and tracker BLE
   history are deferred. See `docs/server-theme-integration.md` for pinned
   revisions, archive branch and integration details.
+
+# Confirmed server customizations and cleanup (2026-11-29)
+
+- Restore upstream's enabled-by-default IS-to-RF filter model. Do not
+  re-enable existing explicitly disabled filter rows.
+- RF-to-IS source exclusions block uploads only; directly heard excluded
+  stations still enter the heard-direct tracker for independent IS-to-RF
+  delivery. Keep the separate DAPNET/POCSAG policy unchanged.
+- The user reviewed and retained all other audited customizations: personal
+  defaults (OSM, metric, euro.aprs2.net, update checks off), radar Off and
+  suppressed polling, OSM service isolation, unit-aware map scale, local log
+  formatting/newest-first, uppercase callsign entry, build revision display,
+  messaging/channel/path fixes, qAR/qAO logic, and disabled-beacon fixes.
+- The custom compass artwork has been reverted. These follow-up corrections
+  require a future explicitly authorized build; build 47ad27f4 is unchanged.

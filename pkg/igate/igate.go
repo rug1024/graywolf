@@ -744,12 +744,6 @@ func (ig *Igate) gateRFToIS(pkt *aprs.DecodedAPRSPacket) GateReason {
 	if pkt == nil {
 		return GateReasonNilPacket
 	}
-	// User-configured RF→IS source exclusions are independent of the
-	// APRS-IS receive filter; keep excluded sources out of the local
-	// heard-direct tracker as well.
-	if ig.rfToISBlocklist.Load().blocks(pkt.Source) {
-		return GateReasonSourceBlock
-	}
 	// Defence in depth: this path also receives KISS-client transmissions,
 	// not only frames handled by the RF receive fanout.
 	if frame, err := ax25.Decode(pkt.Raw); err == nil && aprs.IsDAPNETFrame(frame) {
@@ -757,12 +751,17 @@ func (ig *Igate) gateRFToIS(pkt *aprs.DecodedAPRSPacket) GateReason {
 	}
 	// Record every direct-RF arrival in the heard-direct tracker so
 	// the IS->RF gate knows which stations are in range for
-	// message-delivery. We do this BEFORE any drop checks because
+	// message-delivery. We do this before RF->IS policy checks because
 	// even packets we choose not to gate up still tell us who is
 	// audible on RF. "Direct" means no digipeater has repeated the
 	// frame yet (no '*' marker in the path).
 	if pkt.Source != "" && pathIsDirect(pkt.Path) {
 		ig.heard.Record(pkt.Source)
+	}
+	// Exclusions govern uploads only. Preserve direct-RF reachability
+	// for independent IS->RF message delivery, as in upstream PR #659.
+	if ig.rfToISBlocklist.Load().blocks(pkt.Source) {
+		return GateReasonSourceBlock
 	}
 	// The live operator switch applies to both KISS TX and RF receive
 	// uplinks; continue listening and receiving even while disabled.
