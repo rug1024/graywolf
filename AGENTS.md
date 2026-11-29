@@ -27,3 +27,13 @@ Every future build delivery must include a plain-text installation guide as a do
 - Round displayed distances to whole kilometres, without decimal places.
 - Keep the compact row spacing and the full-width raw packet line.
 - Inter is used across the mod UI and palettes; the user authorized a new Pi/Android build on 2026-10-29, including upstream PR #612 and the collected changes.
+
+# Server presentation replacement (2026-11-29)
+
+- The user superseded the private theme/global Inter and log-layout choices
+  above with upstream PRs #685 and #686. Park the previous implementation;
+  do not ship its old theme CSS alongside the replacement themes.
+- Keep full, unclipped log tags, the OSM canonical tile endpoint and PR #689.
+- Current scope is the Raspberry Pi server only. Android and tracker BLE
+  history are deferred. See `docs/server-theme-integration.md` for pinned
+  revisions, archive branch and integration details.

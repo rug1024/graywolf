@@ -377,7 +377,7 @@
     height: 12px;
     line-height: 1;
     font-size: 12px;
-    font-family: var(--font-sans);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   }
   .glyph.live {
     color: var(--color-success, #2ea043);

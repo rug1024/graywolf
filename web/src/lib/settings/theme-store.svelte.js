@@ -6,14 +6,14 @@
 // Shape intentionally mirrors units-store.svelte.js.
 
 import { toasts } from '../stores.js';
-import { DEFAULT_THEME_ID, isValidTheme } from '../themes/registry.js';
+import { DEFAULT_THEME_ID, isValidTheme, resolveTheme } from '../themes/registry.js';
 
 const LS_KEY = 'theme';
 
 function readStored() {
   try {
     const v = localStorage.getItem(LS_KEY);
-    return isValidTheme(v) ? v : DEFAULT_THEME_ID;
+    return resolveTheme(v);
   } catch {
     return DEFAULT_THEME_ID;
   }
@@ -45,9 +45,9 @@ export const themeState = (() => {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       // Server returns whatever's in the DB verbatim (regex-validated).
-      // If it's not a theme we know how to render (stale row after a
-      // theme was removed), fall back to the default.
-      const next = isValidTheme(data?.id) ? data.id : DEFAULT_THEME_ID;
+      // Parked private IDs select their replacement palette. Unknown IDs
+      // fall back to the default without rewriting the saved database value.
+      const next = resolveTheme(data?.id);
       theme = next;
       writeStored(next);
       applyDOM(next);

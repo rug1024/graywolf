@@ -12,21 +12,6 @@
       "description": "Dark variant of the default palette. Easier on the eyes after sunset."
     },
     {
-      "id": "signal",
-      "name": "Signal",
-      "description": "A more colorful light palette with blue, teal, violet, and distinct packet-status hues."
-    },
-    {
-      "id": "signal-night",
-      "name": "Signal Night",
-      "description": "Dark companion to Signal with vivid radio-status colors on restrained navy surfaces."
-    },
-    {
-      "id": "neon-signal",
-      "name": "Neon Signal",
-      "description": "Vibrant dark palette with neon cyan, violet, magenta, lime, and amber accents for strong visual separation."
-    },
-    {
       "id": "grayscale",
       "name": "Grayscale",
       "description": "Light, monochrome. No chromatic accents."
@@ -45,6 +30,18 @@
       "id": "high-contrast-night",
       "name": "High Contrast Night",
       "description": "Dark, maximum-legibility. Pure-white text on black; no faded dark-mode copy."
+    },
+    {
+      "id": "signal-light",
+      "name": "Signal Light",
+      "description": "Modern light interface, Inter and JetBrains Mono, enhanced packet-flow colors.",
+      "enhancedPackets": true
+    },
+    {
+      "id": "signal-dark",
+      "name": "Signal Dark",
+      "description": "Modern dark interface, Inter and JetBrains Mono, enhanced packet-flow colors.",
+      "enhancedPackets": true
     }
   ]
 }

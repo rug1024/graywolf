@@ -24,6 +24,10 @@
     displaySegments,
   } from '../lib/packetColumns.js';
   import PacketInspector from './PacketInspector.svelte';
+  import { isSignalTheme } from '../lib/themes/registry.js';
+  import { themeState } from '../lib/settings/theme-store.svelte.js';
+  import { packetFlow, packetHeaderSegments, packetPalette, packetPaletteStyle } from '../lib/packetTraffic.js';
+  import '../lib/packetTraffic.css';
 
   let {
     packets = [],
@@ -43,7 +47,7 @@
     // a malformed packet needs diagnosing.
     showNonPrintable = false,
     showHeader = true,
-    mobileBreakpoint = '768px',
+    mobileBreakpoint: requestedMobileBreakpoint = '768px',
     // When set, each packet with a raw frame gets a subtle inspect affordance
     // in its footer that opens the deep packet inspector (hex/ASCII dump +
     // error detection). Off by default so the Dashboard stays uncluttered.
@@ -53,6 +57,9 @@
     // list here rather than re-fetching, so toggling is instant on large logs.
     newestFirst = false,
   } = $props();
+
+  const enhancedPackets = $derived(isSignalTheme(themeState.theme));
+  const mobileBreakpoint = $derived(enhancedPackets ? '880px' : requestedMobileBreakpoint);
 
   // Project raw packets into LogEntry shape (adds .level for direction color).
   // When newest-first, reverse the freshly-mapped array (safe to mutate in
@@ -115,15 +122,23 @@
   // Column definitions. ORDER IS LOAD-BEARING — first 3 are primary on mobile.
   // No `priority` field in Chonky 0.2.1; ordering is the only knob.
   const columns = [
-    { key: 'timestamp', label: 'Time',    width: '160px', class: 'pkt-c-time',           render: timeCell    },
-    { key: 'type',      label: 'Type',    width: '100px', class: 'pkt-c-type',           render: typeCell    },
-    { key: 'srcdst',    label: 'Src→Dst', width: 'minmax(220px, 1.5fr)', class: 'pkt-c-srcdst',         render: srcDstCell  },
-    { key: 'metadata',  label: 'Details', width: 'minmax(360px, 1fr)', class: 'pkt-c-metadata', render: metadataCell },
+    { key: 'timestamp', label: 'Time',    width: 'var(--packet-time-width, 130px)', class: 'pkt-c-time',           render: timeCell    },
+    { key: 'type',      label: 'Type',    width: 'var(--packet-badge-width, 180px)', class: 'pkt-c-type',           render: typeCell    },
+    { key: 'srcdst',    label: 'Src→Dst', width: 'var(--packet-address-width, 1fr)',   class: 'pkt-c-srcdst',         render: srcDstCell  },
+    { key: 'level',     label: 'Level',   width: 'var(--packet-level-width, 110px)', class: 'pkt-c-level',          render: levelCell   },
+    { key: 'channel',   label: 'Ch:', width: 'var(--packet-channel-width, 120px)', class: 'pkt-c-channel', render: channelCell },
+    { key: 'distance',  label: 'Dist:',width: 'var(--packet-distance-width, 120px)', class: 'pkt-c-distance', align: 'right', render: distanceCell },
   ];
 </script>
 
 {#snippet timeCell(_value, entry)}
-  <span class="pkt-time">{formatTime(entry.timestamp)}</span>
+  {#if enhancedPackets}
+    {@const [date, clock] = formatTime(entry.timestamp).split(' ')}
+    <span class="pkt-time"><span class="pkt-time-part">{date}</span>{' '}<span class="pkt-time-part">{clock}</span></span>
+    <span class="pkt-flow-marker" data-packet-flow={packetFlow(entry).id}>{packetFlow(entry).label}</span>
+  {:else}
+    <span class="pkt-time">{formatTime(entry.timestamp)}</span>
+  {/if}
 {/snippet}
 
 {#snippet typeCell(_value, entry)}
@@ -161,8 +176,6 @@
           <line x1="13" y1="8" x2="15.5" y2="8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
         </svg>
       </a>
-    {:else}
-      <span class="pkt-locate-space" aria-hidden="true"></span>
     {/if}
     <span class="pkt-src">{calls.src || '—'}</span>
     <span class="pkt-arrow" aria-hidden="true">→</span>
@@ -170,44 +183,41 @@
   </span>
 {/snippet}
 
-{#snippet metadataCell(_value, entry)}
+{#snippet levelCell(_value, entry)}
   {@const al = audioLevel(entry)}
-  <span class="pkt-metadata">
-    {#if al}
-      <span class="pkt-meta-item">
-        <span class="pkt-meta-label">Level:</span>
-        <span
-          class="pkt-alevel"
-          data-zone={al.zone}
-          title={`audio level ${al.level} dBFS (mark ${al.mark} / space ${al.space})`}
-        >
-          <span class="pkt-alevel-bars" aria-hidden="true">
-            {#each Array(10) as _, i}
-              <span class="pkt-alevel-seg" class:on={i < al.lit}></span>
-            {/each}
-          </span>
-          <span class="pkt-alevel-num">{al.level}</span>
-        </span>
+  {#if al}
+    <span
+      class="pkt-alevel"
+      data-zone={al.zone}
+      title={`audio level ${al.level} dBFS (mark ${al.mark} / space ${al.space})`}
+    >
+      <span class="pkt-alevel-bars" aria-hidden="true">
+        {#each Array(10) as _, i}
+          <span class="pkt-alevel-seg" class:on={i < al.lit}></span>
+        {/each}
       </span>
-    {/if}
-    <span class="pkt-meta-item">
-      <span class="pkt-meta-label">Ch:</span>
-      <span>{entry.channel_name || (entry.channel ?? '—')}</span>
+      <span class="pkt-alevel-num">{al.level}</span>
     </span>
-    <span class="pkt-meta-item">
-      <span class="pkt-meta-label">Dist:</span>
-      {#if entry.distance_mi != null}
-        <span class="pkt-distance">{formatDistance(entry.distance_mi, 0)}</span>
-      {:else}
-        <span class="pkt-dim">—</span>
-      {/if}
-    </span>
-  </span>
+  {:else}
+    <span class="pkt-dim">—</span>
+  {/if}
+{/snippet}
+
+{#snippet channelCell(_value, entry)}
+  {entry.channel_name || (entry.channel ?? '—')}
+{/snippet}
+
+{#snippet distanceCell(_value, entry)}
+  {#if entry.distance_mi != null}
+    <span class="pkt-distance">{formatDistance(entry.distance_mi, 0)}</span>
+  {:else}
+    <span class="pkt-dim">—</span>
+  {/if}
 {/snippet}
 
 {#snippet rawPacketFooter(entry)}
-  <div class="pkt-foot">
-    <code class="pkt-raw">{#if showNonPrintable}{#each displaySegments(entry.display) as seg}{#if seg.ctrl}<span
+  <div class="pkt-foot" data-packet-flow={enhancedPackets ? packetFlow(entry).id : undefined}>
+    <code class="pkt-raw">{#if enhancedPackets}{#each packetHeaderSegments(entry.display) as part}<span class="pkt-field" data-packet-role={part.role}>{#if showNonPrintable}{#each displaySegments(part.text) as seg}{#if seg.ctrl}<span class="pkt-ctrl" title={seg.title}>{seg.label}</span>{:else}{seg.text}{/if}{/each}{:else}{part.text}{/if}</span>{/each}{:else if showNonPrintable}{#each displaySegments(entry.display) as seg}{#if seg.ctrl}<span
           class="pkt-ctrl"
           title={seg.title}
         >{seg.label}</span>{:else}{seg.text}{/if}{/each}{:else}{entry.display}{/if}</code>
@@ -230,7 +240,7 @@
 
 <!-- display:contents so the wrapper is purely a DOM handle for the newest-first
      scroll/anchor tweaks and adds no layout of its own. -->
-<div bind:this={viewerWrap} style="display: contents;">
+<div bind:this={viewerWrap} class:packet-traffic-colors={enhancedPackets} style={enhancedPackets ? `display: contents;${packetPaletteStyle(packetPalette(themeState.theme))}` : 'display: contents;'}>
   <LogViewer
     entries={entries}
     {columns}
@@ -265,10 +275,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .pkt-locate-space {
-    width: 13px;
-    flex-shrink: 0;
-  }
   .pkt-src {
     color: var(--color-warning);
     font-weight: 600;
@@ -301,21 +307,6 @@
     color: var(--color-info);
   }
 
-  .pkt-metadata {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px 10px;
-    flex-wrap: wrap;
-  }
-  .pkt-meta-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    white-space: nowrap;
-  }
-  .pkt-meta-label {
-    color: var(--color-text-dim);
-  }
   .pkt-distance {
     font-size: var(--text-xs);
     color: var(--color-success);
@@ -368,6 +359,7 @@
 
   .pkt-badge {
     display: inline-block;
+    flex: 0 0 auto;
     font-weight: 700;
     font-size: 10px;
     padding: 2px 6px;
@@ -382,16 +374,15 @@
     font-weight: 500;
   }
 
-  /* Lay the Type + Origin badges side-by-side in a single row so every
-     row stays the same height. The cell is sized wide enough that neither
-     badge needs to wrap in practice; nowrap prevents wrapping even when
-     content edges out (rare). */
+  /* Wrap between complete badges when a type/origin pair exceeds the cell.
+     Individual badges must not shrink into a clipped coloured fragment. */
   .pkt-type-stack {
     display: inline-flex;
     flex-direction: row;
     align-items: center;
     gap: 4px;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
+    max-width: 100%;
   }
 
   .pkt-b-origin {
@@ -476,19 +467,19 @@
     line-height: 1.4;
   }
   :global(.log-viewer[data-mode='grid'] .log-grid-cell) {
-    padding: 3px 8px;
+    padding: 0.4rem 0.75rem;
     line-height: 1.4;
   }
   :global(.log-viewer[data-mode='grid'] .log-grid-header) {
-    padding: 5px 8px 3px;
+    padding: 0.5rem 0.75rem 0.35rem;
     font-size: 0.7rem;
   }
   :global(.log-viewer[data-mode='grid'] .log-grid-footer) {
-    padding: 0 8px 4px;
+    padding: 0 0.75rem 0.5rem;
   }
   :global(.log-viewer[data-mode='grid']) .pkt-raw {
-    font-size: 12px;
-    line-height: 1.3;
+    font-size: 0.75rem;
+    line-height: 1.45;
   }
   :global(.log-viewer[data-mode='grid']) .pkt-badge {
     font-size: 11px;
