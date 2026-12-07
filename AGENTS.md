@@ -52,3 +52,18 @@ Every future build delivery must include a plain-text installation guide as a do
   messaging/channel/path fixes, qAR/qAO logic, and disabled-beacon fixes.
 - The custom compass artwork has been reverted. These follow-up corrections
   require a future explicitly authorized build; build 47ad27f4 is unchanged.
+
+# Repeat auto-ACK spacing queued (2026-12-07)
+
+- The user accepted considering SE7ENT4 / KM7BJY's on-air findings on PR #641
+  and queued upstream PR #713 for the next Raspberry Pi server build.
+  Reference: https://github.com/chrissnell/graywolf/pull/713
+- This is queued work, not an already integrated or tested change. Preserve
+  configured RF ACK paths (including RFONLY/NOGATE) and reply-channel routing
+  when resolving the shared SendAutoAck changes with PR #641.
+- Review the RF-channel scope before integrating: #713 currently keys spacing
+  by transport, peer and message ID, without distinguishing RF channels.
+  Validate same-message copies on VHF and LoRa, the 30-second boundary and
+  failed-submit retries alongside the existing message regression tests.
+- Keep the supplied Signal/map typography unchanged as requested. This queue
+  entry does not authorize starting a build or posting a GitHub comment.
