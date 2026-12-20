@@ -309,3 +309,9 @@ func waitForCalls(t *testing.T, spy *spyTransport, n int64, within time.Duration
 	}
 	t.Fatalf("timed out waiting for %d HTTP calls, got %d", n, spy.calls.Load())
 }
+
+func TestDefaultUpdateIntervalIsDaily(t *testing.T) {
+	if defaultTickInterval != 24*time.Hour {
+		t.Fatalf("expected daily release checks, got %s", defaultTickInterval)
+	}
+}
