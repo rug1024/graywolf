@@ -2,6 +2,13 @@
 
 Future personal builds must start from the last verified integration state and retain the fixes below. If a fix must be removed or behavior is uncertain, ask the owner before changing it. Do not replace this integration with a vanilla upstream build.
 
+The Android baseline below is historical. For the active Raspberry Pi
+server branch, the presentation instructions were superseded on 2026-11-29
+and confirmed on 2026-12-21: use Signal Light/Dark from upstream PR #685.
+The private Signal/Signal Night/Neon Signal themes are retired. Preserve
+existing branches for Android/BLE history, but do not restore their themes
+to the server. See [current fork status](../fork-status.md).
+
 ## Android baseline
 
 Baseline: c5347959509a432aee09d964aa11d4efb3b59179 (successful Android run 37971077343).
@@ -27,8 +34,11 @@ Compare against the previous integration, run frontend tests and production web 
 ## Upstream synchronization 2026-10-12
 
 Merged upstream main 0acbb7f9faf19a57b34b7858fb3230b5489fbd1f (VERSION remains 0.14.14).
-Retain the runtime per-channel iGate direction/status display and Signal/Signal Night colors.
+Retain the runtime per-channel iGate direction/status display. Its historical
+private Signal/Signal Night palette has been superseded for the server.
 Android migration 30 remains the deployed BLE type rename; upstream serial/USB TNC repair runs as migration 31 so existing fork databases receive it.
 Serial/USB defaults follow upstream; BLE retains its existing governor-TX choice. OSM, metric units, custom map server, radar defaults and disabled update checks remain intact.
 
-Signal and Signal Night use bundled Inter for UI text, readable channel status sizes and tabular counters; preserve monospace callsigns/raw packets and offline font availability.
+The server uses the supplied PR #685 typography and assets. Keep fixed-width
+raw packets and offline font availability; do not carry the retired global
+Inter overrides into future server work.

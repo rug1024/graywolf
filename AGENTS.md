@@ -37,6 +37,12 @@ Every future build delivery must include a plain-text installation guide as a do
 - Current scope is the Raspberry Pi server only. Android and tracker BLE
   history are deferred. See `docs/server-theme-integration.md` for pinned
   revisions, archive branch and integration details.
+- Confirmed on 2026-12-21: the private Signal, Signal Night and Neon Signal
+  themes are retired, not queued for further development. Keep Signal
+  Light/Dark from samwathegreat's upstream PR #685 as supplied, including
+  its fonts and map typography. That PR remains open; it is not in Chris
+  Snell's main branch. Keep old theme-ID aliases only for saved preferences.
+  Historical typography notes above do not authorize restoring private CSS.
 
 # Confirmed server customizations and cleanup (2026-11-29)
 
@@ -53,17 +59,37 @@ Every future build delivery must include a plain-text installation guide as a do
 - The custom compass artwork has been reverted. These follow-up corrections
   require a future explicitly authorized build; build 47ad27f4 is unchanged.
 
-# Repeat auto-ACK spacing queued (2026-12-07)
+# Repeat auto-ACK spacing prepared (2026-12-20)
 
 - The user accepted considering SE7ENT4 / KM7BJY's on-air findings on PR #641
   and queued upstream PR #713 for the next Raspberry Pi server build.
   Reference: https://github.com/chrissnell/graywolf/pull/713
-- This is queued work, not an already integrated or tested change. Preserve
-  configured RF ACK paths (including RFONLY/NOGATE) and reply-channel routing
-  when resolving the shared SendAutoAck changes with PR #641.
-- Review the RF-channel scope before integrating: #713 currently keys spacing
-  by transport, peer and message ID, without distinguishing RF channels.
-  Validate same-message copies on VHF and LoRa, the 30-second boundary and
-  failed-submit retries alongside the existing message regression tests.
-- Keep the supplied Signal/map typography unchanged as requested. This queue
-  entry does not authorize starting a build or posting a GitHub comment.
+- Commit `f9de1577` adapts #713 to the existing #641 RF paths and incoming
+  channel routing. Spacing is keyed by RF channel, peer and message ID;
+  APRS-IS has a separate key. Failed submissions release the reservation.
+  Regression tests cover the 30-second boundary, separate RF channels,
+  configured paths and failed-submit retries. Do not integrate #713 again.
+- Source preparation is not a delivered build or an on-air validation.
+  Run the affected Go regression packages before the next release.
+- Keep the supplied Signal/map typography unchanged as requested. These
+  instructions do not authorize starting a build or posting a GitHub comment.
+
+# Server update checks prepared (2026-12-20)
+
+- Commit `9840d3ed` reduces the enabled update check's periodic cadence from
+  ten minutes to 24 hours, addressing the traffic reported in issue #717.
+  Disabled checks still perform no HTTP request. Startup and explicit
+  configuration reload can still initiate a check when enabled.
+- Keep the existing disabled-by-default operator preference. This changes
+  update-check traffic, not APRS-IS DNS resolution or unrelated services.
+
+# Fork maintenance (2026-12-21)
+
+- The active Raspberry Pi source branch is `server-2026-11-29`.
+  `graywolf-mod` and `ble-kiss-tbeam` retain earlier Android/BLE work; do not
+  delete those branches or branches attached to open upstream PRs as cleanup.
+- Preserve the manually dispatchable ARM64 workflow on the fork's default
+  `main` branch when synchronizing upstream history. Do not push this cleanup
+  to `graywolf-mod`, whose push trigger would start an unauthorized build.
+- See `docs/fork-status.md` for the upstream snapshot, retained differences,
+  retired presentation and validation still required before a release.

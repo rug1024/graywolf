@@ -3,14 +3,21 @@
 This server branch replaces the private presentation with upstream PRs #685
 and #686 and includes the standalone PTT playback-completion fix #689.
 
-## Parked presentation
+Status confirmed 21 December 2026: the private presentation is retired and
+will not be developed further. Signal Light/Dark from samwathegreat's PR
+#685 remain the supplied replacement. This is a contributor PR in the
+upstream project, still open, rather than a theme already merged into
+Chris Snell's main. See [fork status](fork-status.md).
 
-The complete previous implementation is retained at local branch
-`parked/ui-before-pr685-2026-11-29` (commit `09906a2e`). The original
-`graywolf-mod` checkout is also retained. No legacy theme CSS or duplicate
-Inter font asset is included in the new server bundle.
+## Retired presentation
 
-The following private presentation is parked: Signal, Signal Night, Neon
+The previous implementation is recoverable from Git history at
+`58d45c961a4bb9c769f0feab649bef59fe09f955`, the parent of the server
+presentation replacement, and from the older `graywolf-mod` branch.
+No legacy theme CSS or duplicate Inter font asset is included in the
+server bundle. No local-only archive branch is needed to recover it.
+
+The following private presentation is retired: Signal, Signal Night, Neon
 Signal, the shared global Inter overrides, the compact combined DETAILS
 column, fixed log-column widths and custom Dashboard density. Use the archive
 to recover these intentionally, rather than merging the entire old UI back.
@@ -28,9 +35,11 @@ operator explicitly selects a theme. Other shipped themes remain available.
 | #686, packet-log resizing and navigation | `02550a3f7d3a94629bc01375cecab9086ecc2939` |
 | #689, PTT playback completion | `dc37e3b059bbc56299bcfd30163845d7263863cf` |
 
-The branch starts at `09906a2e`, before the pending BLE history import, and
-already includes upstream main `bde16a17`. No Android APK or tracker firmware
-is part of this delivery scope.
+The published presentation commit is `47ad27f4`, based on `58d45c96`, before
+the pending BLE history import. It already contains the `bde16a17` radar
+palette code; the 21 December cleanup also aligns Git ancestry with that
+upstream main commit. No Android APK or tracker firmware is part of this
+delivery scope.
 
 ## Integration details
 

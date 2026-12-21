@@ -1,5 +1,11 @@
 # Graywolf mod: Neon Signal typography and RF→IS dashboard status
 
+Historical implementation record. The private typography portion was
+superseded by PR #685 on the server branch on 2026-11-29; those themes are
+retired and must not be restored. The RF-to-IS status fixes remain retained.
+Current instructions: [fork status](fork-status.md) and
+[server presentation](server-theme-integration.md).
+
 Baseline: `bc7fc153b6b48168ee5413e6f960fb76527850c8` on `graywolf-mod`, PR #16.
 
 ## Changes
