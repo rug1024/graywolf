@@ -93,3 +93,25 @@ Every future build delivery must include a plain-text installation guide as a do
   to `graywolf-mod`, whose push trigger would start an unauthorized build.
 - See `docs/fork-status.md` for the upstream snapshot, retained differences,
   retired presentation and validation still required before a release.
+
+# Map reception-network filters accepted (2026-12-23)
+
+- Queue this design for the next Raspberry Pi server changes; it is not
+  implemented in delivered build `6b8fcfca`. Do not start a build for this
+  documentation update.
+- Add an "Empfangsnetze" group above Stations in Map Layers, with independent
+  APRS VHF, LoRa APRS and MeshCom checkboxes. All three default to enabled;
+  any combination is allowed, and no selection hides received stations.
+- Remember the selection per browser. Intersect it with the existing layer,
+  time-range, Direct RX and RF Only controls. Weather markers and trails
+  follow the selected networks; My Position and Fixed Points stay independent.
+- Assign reception networks explicitly to the relevant channel/KISS ingress.
+  Do not identify MeshCom solely from a callsign or SSID, or assume every
+  LoRa packet belongs to MeshCom.
+- Preserve multiple reception networks for the same callsign. Select position
+  and trail data from enabled networks rather than overwriting provenance
+  with the latest packet's channel.
+- Add a small MC marker badge and full MeshCom/network information in the
+  popup. Keep the existing APRS symbols and supplied theme typography.
+- Preserve the current all-traffic map view with the default selection.
+  Unclassified APRS-IS traffic must not be falsely labeled VHF or LoRa.
