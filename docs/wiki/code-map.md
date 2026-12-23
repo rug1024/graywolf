@@ -443,3 +443,32 @@ entries for recoloring on theme/setting changes; replay does not increment
 packet counts. RawTailEntry carries optional packet-log notes so RF-to-IS
 forwarding is distinguishable from Internet reception without guessing.
 The default/off paths preserve the existing viewer and plain monitor format.
+
+## Map reception networks (server fork)
+
+`stationcache.MemCache` retains independent bounded child caches for each
+RF channel, gated RF channel and APRS-IS ingress. Children share the normal
+fix reconciliation logic and have no goroutines or nested child caches.
+`QueryBBox` attaches matching source snapshots as `Station.Receptions`; a
+source inside the viewport keeps its parent even if the aggregate trail
+has already compacted or evicted that fix. Retention and roster pruning
+apply to both aggregate and source caches.
+
+`PersistentCache` writes aggregate and source copies through the existing
+history transaction, under reserved keys `rx:<rf|gated|is>:<channel>:<key>`.
+Hydration separates those keys before exposing the roster; object kills
+remove every source copy. Existing history is not relabeled or backfilled
+with guessed reception paths. Additive SQLite columns retain gated state
+and the true last-direct timestamp across restarts. Source copies increase
+position-history storage according to the number of ingresses actually
+heard; RX heatmap event counts are unchanged.
+
+`StationDTO.receptions` supplies full time-bounded source trails even in
+delta responses, so the browser can safely replace source snapshots. The
+aggregate delta keeps its existing head-only contract.
+`reception-networks.js` projects selected sources for station/weather
+markers and independent trails. The three network flags use the existing
+layer preferences; explicit channel assignments use browser-local
+`gw_map_reception_networks`. Unassigned and APRS-IS ingress remains in the
+default all-three view. My Position and Fixed Points stay independent.
+The MC badge and popup source list use the supplied theme typography.

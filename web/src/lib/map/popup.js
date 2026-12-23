@@ -41,6 +41,9 @@ export function renderStationPopupHTML(s, { hasStation = null } = {}) {
   }
 
   html += `<div class="stn-sub">${ago} &middot; Ch ${s.channel}</div>`;
+  if (s.reception_labels?.length) {
+    html += `<div class="stn-sub">${s.reception_labels.map(esc).join('<br>')}</div>`;
+  }
   html += `<div class="stn-sep"></div>`;
   html += `<div class="stn-coords">${fmtLat(pos.lat)} ${fmtLon(pos.lon)}</div>`;
 

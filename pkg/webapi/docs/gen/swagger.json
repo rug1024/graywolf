@@ -12177,6 +12177,13 @@
                         "$ref": "#/definitions/webapi.StationPosDTO"
                     }
                 },
+                "receptions": {
+                    "description": "Receptions are independent per-ingress snapshots. Their trails are\nbounded and complete even in delta responses, so channel filtering\ncannot accidentally reuse a different network's location or weather.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/webapi.StationDTO"
+                    }
+                },
                 "source": {
                     "description": "Source is the originating station's callsign for an object/item — the station that created and transmitted it, which may differ from the digipeater that relayed it. Empty for regular stations, where Callsign already is the source.",
                     "type": "string"

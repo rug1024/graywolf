@@ -96,9 +96,10 @@ Every future build delivery must include a plain-text installation guide as a do
 
 # Map reception-network filters accepted (2026-12-23)
 
-- Queue this design for the next Raspberry Pi server changes; it is not
-  implemented in delivered build `6b8fcfca`. Do not start a build for this
-  documentation update.
+- Implemented on the Raspberry Pi server branch after build `6b8fcfca`.
+  The user explicitly requested the next server build on 23 December.
+  Network/channel assignment is browser-local in the map layer menu;
+  never infer it from channel names, callsigns or KISS transport alone.
 - Add an "Empfangsnetze" group above Stations in Map Layers, with independent
   APRS VHF, LoRa APRS and MeshCom checkboxes. All three default to enabled;
   any combination is allowed, and no selection hides received stations.

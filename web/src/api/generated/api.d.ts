@@ -3791,6 +3791,12 @@ export interface components {
             path_positions?: number[][];
             /** @description Positions is the station's position history, newest first; static stations have exactly one entry. */
             positions?: components["schemas"]["webapi.StationPosDTO"][];
+            /**
+             * @description Receptions are independent per-ingress snapshots. Their trails are
+             *     bounded and complete even in delta responses, so channel filtering
+             *     cannot accidentally reuse a different network's location or weather.
+             */
+            receptions?: components["schemas"]["webapi.StationDTO"][];
             /** @description Source is the originating station's callsign for an object/item — the station that created and transmitted it, which may differ from the digipeater that relayed it. Empty for regular stations, where Callsign already is the source. */
             source?: string;
             /** @description SymbolCode is the APRS symbol code character within the selected table. */

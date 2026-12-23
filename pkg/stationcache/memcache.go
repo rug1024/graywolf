@@ -3,6 +3,7 @@ package stationcache
 import (
 	"math"
 	"sort"
+	"strings"
 	"sync"
 	"time"
 )
@@ -33,9 +34,10 @@ const MaxStations = 50000
 type MemCache struct {
 	mu       sync.RWMutex
 	stations map[string]*Station
-	gen      uint64        // monotonic generation counter
-	maxAge   time.Duration // station TTL for pruning
-	done     chan struct{} // signals pruning goroutine to stop
+	origins  map[string]*MemCache // children have no goroutine or nested origins
+	gen      uint64               // monotonic generation counter
+	maxAge   time.Duration        // station TTL for pruning
+	done     chan struct{}        // signals pruning goroutine to stop
 }
 
 var _ StationStore = (*MemCache)(nil)
@@ -43,6 +45,7 @@ var _ StationStore = (*MemCache)(nil)
 func NewMemCache(maxAge time.Duration) *MemCache {
 	c := &MemCache{
 		stations: make(map[string]*Station),
+		origins:  make(map[string]*MemCache),
 		maxAge:   maxAge,
 		done:     make(chan struct{}),
 	}
@@ -59,6 +62,15 @@ func (c *MemCache) Update(entries []CacheEntry) {
 	now := time.Now()
 	for i := range entries {
 		e := &entries[i]
+		if c.origins != nil {
+			if e.Killed {
+				for _, origin := range c.origins {
+					origin.Update([]CacheEntry{*e})
+				}
+			} else {
+				c.origin(receptionID(e.Via, e.Direction, e.Gated, e.Channel)).Update([]CacheEntry{*e})
+			}
+		}
 
 		if e.Killed {
 			delete(c.stations, e.Key)
@@ -154,6 +166,12 @@ func (c *MemCache) QueryBBox(bbox BBox, maxAge time.Duration) []Station {
 	defer c.mu.RUnlock()
 
 	cutoff := time.Now().Add(-maxAge)
+	views := make(map[string][]Station)
+	for _, origin := range c.origins {
+		for _, view := range origin.QueryBBox(bbox, maxAge) {
+			views[view.Key] = append(views[view.Key], view)
+		}
+	}
 	var out []Station
 	for _, s := range c.stations {
 		if s.LastHeard.Before(cutoff) {
@@ -170,10 +188,12 @@ func (c *MemCache) QueryBBox(bbox BBox, maxAge time.Duration) []Station {
 		// only when newer than the trail cutoff, so mirror that trimming
 		// here to avoid keeping a station for a breadcrumb that won't
 		// actually render.
-		if !stationInBBox(s, bbox, cutoff) {
+		if !stationInBBox(s, bbox, cutoff) && len(views[s.Key]) == 0 {
 			continue
 		}
-		out = append(out, snapshotStation(s))
+		snapshot := snapshotStation(s)
+		snapshot.Receptions = views[s.Key]
+		out = append(out, snapshot)
 	}
 	return out
 }
@@ -221,6 +241,19 @@ func (c *MemCache) Hydrate(stations map[string]*Station) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	for key, s := range stations {
+		if origin, base, ok := parseReceptionKey(key); ok && c.origins != nil {
+			copy := snapshotStation(s)
+			copy.Key = base
+			if strings.HasPrefix(origin, "gated:") {
+				copy.Gated = true
+				copy.LastDirectHeard = time.Time{}
+				for i := range copy.Positions {
+					copy.Positions[i].Gated = true
+				}
+			}
+			c.origin(origin).Hydrate(map[string]*Station{base: &copy})
+			continue
+		}
 		if _, exists := c.stations[key]; !exists {
 			c.stations[key] = s
 		}
@@ -277,6 +310,18 @@ func (c *MemCache) prune() {
 			delete(c.stations, all[i].key)
 		}
 	}
+	// Origin caches share the parent's lifetime and station cap.
+	for id, origin := range c.origins {
+		origin.prune()
+		for key := range origin.stations {
+			if _, present := c.stations[key]; !present {
+				delete(origin.stations, key)
+			}
+		}
+		if len(origin.stations) == 0 {
+			delete(c.origins, id)
+		}
+	}
 }
 
 func updateMetadata(s *Station, e *CacheEntry, now time.Time) {
@@ -299,7 +344,7 @@ func updateMetadata(s *Station, e *CacheEntry, now time.Time) {
 	s.Channel = e.Channel
 	s.Comment = e.Comment
 	s.LastHeard = now
-	if isDirectRF(e.Direction, e.Hops) {
+	if isDirectRF(e.Direction, e.Hops) && !e.Gated && e.Timestamp.After(s.LastDirectHeard) {
 		s.LastDirectHeard = e.Timestamp
 	}
 	if e.Weather != nil {
@@ -419,6 +464,10 @@ func snapshotStation(s *Station) Station {
 	if s.Path != nil {
 		cp.Path = make([]string, len(s.Path))
 		copy(cp.Path, s.Path)
+	}
+	if s.Weather != nil {
+		weather := *s.Weather
+		cp.Weather = &weather
 	}
 	return cp
 }

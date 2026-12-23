@@ -20,6 +20,10 @@ type StationCache interface {
 
 // StationDTO is one station's wire format for the map.
 type StationDTO struct {
+	// Receptions are independent per-ingress snapshots. Their trails are
+	// bounded and complete even in delta responses, so channel filtering
+	// cannot accidentally reuse a different network's location or weather.
+	Receptions []StationDTO `json:"receptions,omitempty"`
 	// Callsign is the station or object name (APRS callsign-SSID for stations, object/item name otherwise).
 	Callsign string `json:"callsign"`
 	// IsObject is true for APRS objects and items; false for regular stations.
@@ -225,7 +229,11 @@ func listStations(cache StationCache) http.HandlerFunc {
 		}
 
 		// Resolve digi path positions
-		digiCallsigns := collectDigiCallsigns(stations)
+		pathStations := append([]stationcache.Station(nil), stations...)
+		for _, station := range stations {
+			pathStations = append(pathStations, station.Receptions...)
+		}
+		digiCallsigns := collectDigiCallsigns(pathStations)
 		var digiPositions map[string]stationcache.LatLon
 		if len(digiCallsigns) > 0 {
 			digiPositions = cache.Lookup(digiCallsigns)
@@ -344,6 +352,13 @@ func stationToDTO(s stationcache.Station, isDelta, includeWeather bool, digiPos 
 
 	if includeWeather && s.Weather != nil {
 		dto.Weather = weatherToDTO(s.Weather)
+	}
+	for _, reception := range s.Receptions {
+		if reception.LastHeard.Before(trailCutoff) {
+			continue
+		}
+		reception.Receptions = nil
+		dto.Receptions = append(dto.Receptions, stationToDTO(reception, false, includeWeather, digiPos, trailCutoff))
 	}
 
 	return dto

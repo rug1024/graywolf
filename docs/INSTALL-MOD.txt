@@ -36,13 +36,12 @@ Erwartete Version beider Programme: __VERSION__
 Anschliessend die Weboberflaeche mit Strg+F5 neu laden.
 Bei Startproblemen: sudo journalctl -u graywolf.service -n 80 --no-pager
 
-Android
--------
-Das Paket graywolf-mod-__COMMIT__-compatible-update.zip entpacken.
-Die enthaltene graywolf-mod-__COMMIT__-update.apk als Update installieren.
-Die vorhandene App NICHT deinstallieren: Einstellungen und Nachrichten
-sollen erhalten bleiben. Die Update-APK wird mit dem bisherigen Schluessel
-signiert; der Build prueft den SHA-256-Fingerabdruck des Zertifikats:
-5e8aef2ea71a52a84e723974317c6af39549fb9167d6ff8639cb23d7eae299eb
-
-Das rohe Zwischenartefakt graywolf-debug-apk ist nicht das Update-Paket.
+Kartenfilter fuer Empfangsnetze
+------------------------------
+Unter Map Layers > Empfangsnetze > Kanalzuordnung jeden Empfangskanal
+einmal APRS VHF, LoRa APRS oder MeshCom zuordnen. Diese Zuordnung und
+die drei unabhaengigen Haken werden pro Browser gespeichert.
+Alle drei Haken sind anfangs aktiv. Nicht zugeordnete Quellen und APRS-IS
+werden nur in dieser Gesamtansicht angezeigt. MeshCom erhaelt ein MC-Label.
+Alte Verlaufsdaten enthalten teilweise nur einen Empfangsweg; weitere
+Empfangswege werden ab diesem Build getrennt gespeichert.

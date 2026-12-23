@@ -102,3 +102,22 @@ No Pi/Android release build, tag, deployment or installation is authorized
 by this maintenance request. Check the affected Go regressions for messages,
 actions, app wiring and update checks before the next authorized build, then
 perform the relevant Pi/AIOC and VHF/LoRa checks on hardware.
+
+## Server build prepared, 23 December 2026
+
+The user requested an ARM64 server build with the accepted map reception
+network filters. The previous delivered server artifact was `6b8fcfca`;
+the older delivery status above describes the earlier maintenance snapshot.
+The map now has independent APRS VHF, LoRa APRS and MeshCom checkboxes,
+browser-local explicit channel assignment, an MC marker badge and popup
+source details. Source-specific positions, weather and trails survive
+restart; legacy history retains only the provenance it actually recorded.
+Supplied Signal themes and radio/message behavior remain selected as before.
+
+Validation: 612 web tests, affected Go cache/history/API tests, core
+APRS/app/iGate/governor/message/action/update-check regressions, generated
+OpenAPI/client consistency and a production web build. The ARM64 workflow
+now includes cache/history tests and packages a server-only INSTALL.txt
+with channel assignment instructions. This does not establish on-air or
+physical Raspberry Pi validation. The workflow run and executable checks
+must succeed before delivering the new artifact.

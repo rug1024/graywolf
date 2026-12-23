@@ -10,6 +10,9 @@
 // Default visibility for every Live Map layer toggle. All display layers start
 // on; the RF reachability filters start off.
 export const LAYER_TOGGLES_DEFAULTS = {
+  netAprsVhf: true,
+  netLoraAprs: true,
+  netMeshCom: true,
   stations: true,
   trails: true,
   weather: true,
