@@ -121,3 +121,29 @@ now includes cache/history tests and packages a server-only INSTALL.txt
 with channel assignment instructions. This does not establish on-air or
 physical Raspberry Pi validation. The workflow run and executable checks
 must succeed before delivering the new artifact.
+
+## Filter correction queued after delivery of 93bcd63b
+
+The delivered ARM64 build was successful, but the operator's screenshots
+showed an unintuitive source filter: checking all three radio networks
+also exposed APRS-IS and unassigned ingress. The prepared correction makes
+those two sources independently visible in the menu and removes the
+three-radio bypass. Saved partial views migrate without enabling extra
+sources; all five sources default on in a fresh browser. Regressions cover
+all 32 combinations, the union of individually selected sources and
+exclusion of Internet positions/weather from radio-only selections. No
+new server artifact has been built for this correction.
+
+## Fourth selector requested: LoRa iGates
+
+Prepared a fourth main checkbox for recognizable LoRa iGate stations,
+independent of how their packets arrived. Ordinary Internet traffic and
+unassigned sources stay explicitly selectable under Weitere Quellen.
+The implementation retains the sender TOCALL in memory and history,
+classifies its advertised identity at the API boundary, and excludes
+trackers, objects, relay-path mentions and ambiguous roles. A clear
+leading self-description supports legacy/generic beacons. Classification
+is not a live Internet-connectivity check and cannot identify every
+gateway that omits its role. All 621 web tests passed, including all 64
+source/type combinations; affected Go packages and generated API checks
+are checked separately. No new server build has been started.

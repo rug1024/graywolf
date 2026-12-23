@@ -47,7 +47,7 @@
   import { clockOffset, formatOffsetMagnitude } from '../lib/map/clock-offset.svelte.js';
   import { directHeardWithin } from '../lib/map/direct-rx-core.js';
   import { isRfOnly } from '../lib/map/rf-only-core.js';
-  import { NETWORKS, NETWORK_ASSIGNMENTS_KEY, parseNetworkAssignments, projectReceptionNetworks } from '../lib/map/reception-networks.js';
+  import { NETWORKS, STATION_FILTERS, OTHER_SOURCE_FILTERS, NETWORK_ASSIGNMENTS_KEY, parseNetworkAssignments, projectReceptionNetworks } from '../lib/map/reception-networks.js';
   import { toasts } from '../lib/stores.js';
   import { online } from '../lib/stores/connection.js';
   import MapPinPlus from 'lucide-svelte/icons/map-pin-plus';
@@ -1354,13 +1354,25 @@
     <section class="layer-section">
       <h3 class="layer-section-title">Empfangsnetze</h3>
       <div class="layer-toggles">
-        {#each NETWORKS as network}
-          <label class="toggle-row">
+        {#each STATION_FILTERS as network}
+          <label class="toggle-row" title={network.hint}>
             <input type="checkbox" checked={layerToggles[network.key]}
               onchange={(e) => setNetworkEnabled(network.key, e.currentTarget.checked)} />
             <span>{network.label}</span>
           </label>
         {/each}
+      </div>
+      <div class="additional-sources">
+        <h3 class="layer-section-title">Weitere Quellen</h3>
+        <div class="layer-toggles">
+          {#each OTHER_SOURCE_FILTERS as source}
+            <label class="toggle-row">
+              <input type="checkbox" checked={layerToggles[source.key]}
+                onchange={(e) => setNetworkEnabled(source.key, e.currentTarget.checked)} />
+              <span>{source.label}</span>
+            </label>
+          {/each}
+        </div>
       </div>
       <details class="network-assignment">
         <summary>Kanalzuordnung</summary>
@@ -1379,7 +1391,7 @@
           </label>
         {/each}
         {#if channelLoadFailed}<p>Kanäle konnten nicht geladen werden. Bitte die Seite neu laden.</p>{/if}
-        <p>Nicht zugeordnete Quellen und APRS-IS erscheinen, wenn alle drei Netze aktiviert sind.</p>
+        <p>Die Auswahl wird kombiniert. „LoRa iGates“ erkennt den Stationstyp unabhängig vom Empfangsweg. Für nur iGates alle anderen Netz- und Quellenhaken ausschalten.</p>
       </details>
     </section>
     <!-- APRS: station/trail/position layers + the time-range filter. -->
@@ -1725,6 +1737,10 @@
     top: 12px;
     left: 12px;
     width: 200px;
+    max-height: calc(100% - 24px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
     background: var(--map-overlay-bg);
     -webkit-backdrop-filter: blur(var(--map-overlay-blur, 0));
     backdrop-filter: blur(var(--map-overlay-blur, 0));
@@ -1736,6 +1752,7 @@
   }
   .layer-card-header {
     display: flex;
+    flex-shrink: 0;
     align-items: center;
     justify-content: space-between;
     width: 100%;
@@ -1773,6 +1790,8 @@
   }
   .layer-card-body {
     padding: 10px 12px;
+    min-height: 0;
+    overflow-y: auto;
   }
 
   /* Grouped sections (APRS, Weather) within the layers pane. A divider +
@@ -1792,6 +1811,7 @@
     color: var(--color-text-muted);
   }
   .network-assignment { margin-top: 8px; font-size: 0.8rem; }
+  .additional-sources { margin-top: 12px; }
   .network-assignment summary { cursor: pointer; color: var(--color-text-muted); }
   .network-assignment p { margin: 8px 0; line-height: 1.4; }
   .network-channel { display: flex; flex-direction: column; gap: 3px; margin: 8px 0; }

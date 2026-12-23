@@ -8,10 +8,11 @@ import (
 
 // CacheEntry is the output of ExtractEntry, ready for MemCache.Update().
 type CacheEntry struct {
-	Key       string
-	IsObject  bool
-	Killed    bool // object/item with Live==false → delete from cache
-	Callsign  string
+	Key      string
+	IsObject bool
+	Killed   bool // object/item with Live==false → delete from cache
+	Callsign string
+	ToCall   string // sender's APRS software/device identifier
 	// Source is the AX.25 source callsign that transmitted the packet —
 	// the originating station of an object/item. Empty for ordinary
 	// station packets, where Callsign already is the source.
@@ -75,7 +76,7 @@ func ExtractEntry(decoded *aprs.DecodedAPRSPacket, source, dir string, ch uint32
 
 	// Object or item → keyed by object/item name in the "obj:" namespace.
 	if pkt.Object != nil {
-		e := buildObjectEntry(pkt.Object.Name, pkt.Source, pkt.Object.Live, pkt.Object.Position, pkt.Object.Comment, via, path, hops, dir, gated, ch, ts)
+		e := buildObjectEntry(pkt.Object.Name, pkt.Source, pkt.Dest, pkt.Object.Live, pkt.Object.Position, pkt.Object.Comment, via, path, hops, dir, gated, ch, ts)
 		if pkt.Weather != nil {
 			e.Weather = convertWeather(pkt.Weather)
 		}
@@ -84,13 +85,13 @@ func ExtractEntry(decoded *aprs.DecodedAPRSPacket, source, dir string, ch uint32
 		// Also emit a station entry for the originator if we have
 		// a top-level position (rare but possible in some encodings).
 		if pkt.Position != nil {
-			entries = append(entries, buildStationEntry(pkt.Source, pkt.Position, pkt.Comment, via, path, hops, dir, gated, ch, ts, pkt.Weather))
+			entries = append(entries, buildStationEntry(pkt.Source, pkt.Dest, pkt.Position, pkt.Comment, via, path, hops, dir, gated, ch, ts, pkt.Weather))
 		}
 		return entries
 	}
 
 	if pkt.Item != nil {
-		e := buildObjectEntry(pkt.Item.Name, pkt.Source, pkt.Item.Live, pkt.Item.Position, pkt.Item.Comment, via, path, hops, dir, gated, ch, ts)
+		e := buildObjectEntry(pkt.Item.Name, pkt.Source, pkt.Dest, pkt.Item.Live, pkt.Item.Position, pkt.Item.Comment, via, path, hops, dir, gated, ch, ts)
 		if pkt.Weather != nil {
 			e.Weather = convertWeather(pkt.Weather)
 		}
@@ -101,17 +102,18 @@ func ExtractEntry(decoded *aprs.DecodedAPRSPacket, source, dir string, ch uint32
 	// Normal station packet — position may come from Position field
 	// (includes Mic-E, which the parser copies to pkt.Position).
 	if pkt.Position != nil || pkt.Weather != nil {
-		entries = append(entries, buildStationEntry(pkt.Source, pkt.Position, pkt.Comment, via, path, hops, dir, gated, ch, ts, pkt.Weather))
+		entries = append(entries, buildStationEntry(pkt.Source, pkt.Dest, pkt.Position, pkt.Comment, via, path, hops, dir, gated, ch, ts, pkt.Weather))
 		return entries
 	}
 
 	return nil
 }
 
-func buildStationEntry(callsign string, pos *aprs.Position, comment, via string, path []string, hops int, dir string, gated bool, ch uint32, ts time.Time, wx *aprs.Weather) CacheEntry {
+func buildStationEntry(callsign, tocall string, pos *aprs.Position, comment, via string, path []string, hops int, dir string, gated bool, ch uint32, ts time.Time, wx *aprs.Weather) CacheEntry {
 	e := CacheEntry{
 		Key:       "stn:" + callsign,
 		Callsign:  callsign,
+		ToCall:    tocall,
 		Via:       via,
 		Path:      path,
 		Hops:      hops,
@@ -138,10 +140,11 @@ func buildStationEntry(callsign string, pos *aprs.Position, comment, via string,
 	return e
 }
 
-func buildObjectEntry(name, source string, live bool, pos *aprs.Position, comment, via string, path []string, hops int, dir string, gated bool, ch uint32, ts time.Time) CacheEntry {
+func buildObjectEntry(name, source, tocall string, live bool, pos *aprs.Position, comment, via string, path []string, hops int, dir string, gated bool, ch uint32, ts time.Time) CacheEntry {
 	e := CacheEntry{
 		Key:       "obj:" + name,
 		Callsign:  name,
+		ToCall:    tocall,
 		Source:    source,
 		IsObject:  true,
 		Killed:    !live,

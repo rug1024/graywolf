@@ -3774,6 +3774,11 @@ export interface components {
             gated?: boolean;
             /** @description Hops is the APRS digipeater hop count (number of H-bit entries in Path). */
             hops?: number;
+            /**
+             * @description IsLoRaIGate is true for recognizable LoRa iGate software or an explicit
+             *     station self-description. It does not prove a live Internet connection.
+             */
+            is_lora_igate?: boolean;
             /** @description IsObject is true for APRS objects and items; false for regular stations. */
             is_object?: boolean;
             /**
@@ -3803,6 +3808,8 @@ export interface components {
             symbol_code?: string;
             /** @description SymbolTable is the APRS symbol table character ("/" primary, "\\" alternate, or an overlay char). */
             symbol_table?: string;
+            /** @description ToCall identifies the sender's APRS software/device, not a relay's. */
+            tocall?: string;
             /** @description Via is how the most recent packet reached us: "rf" (heard on radio) or "is" (received from APRS-IS). */
             via?: string;
             /** @description Weather is optional weather telemetry; present only when include=weather is requested and the station reports weather. */

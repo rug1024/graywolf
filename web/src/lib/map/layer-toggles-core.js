@@ -13,6 +13,9 @@ export const LAYER_TOGGLES_DEFAULTS = {
   netAprsVhf: true,
   netLoraAprs: true,
   netMeshCom: true,
+  netLoraIgates: true,
+  netAprsIs: true,
+  netUnassigned: true,
   stations: true,
   trails: true,
   weather: true,
@@ -37,7 +40,19 @@ export function parseLayerToggles(raw) {
   try {
     const saved = JSON.parse(raw);
     if (saved == null || typeof saved !== 'object') return { ...LAYER_TOGGLES_DEFAULTS };
-    return { ...LAYER_TOGGLES_DEFAULTS, ...saved };
+    const toggles = { ...LAYER_TOGGLES_DEFAULTS, ...saved };
+    // The first three-filter release silently included other ingress only
+    // with all radio networks enabled. Preserve saved subset selections while
+    // migrating that behavior to two visible, independently persisted flags.
+    const oldAll = ['netAprsVhf', 'netLoraAprs', 'netMeshCom'].every(key => toggles[key] !== false);
+    for (const key of ['netAprsIs', 'netUnassigned']) {
+      if (!Object.hasOwn(saved, key)) toggles[key] = oldAll;
+    }
+    if (!Object.hasOwn(saved, 'netLoraIgates')) {
+      toggles.netLoraIgates = ['netAprsVhf', 'netLoraAprs', 'netMeshCom', 'netAprsIs', 'netUnassigned']
+        .every(key => toggles[key] !== false);
+    }
+    return toggles;
   } catch {
     return { ...LAYER_TOGGLES_DEFAULTS };
   }

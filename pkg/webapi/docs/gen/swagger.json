@@ -12141,6 +12141,10 @@
                     "description": "Hops is the APRS digipeater hop count (number of H-bit entries in Path).",
                     "type": "integer"
                 },
+                "is_lora_igate": {
+                    "description": "IsLoRaIGate is true for recognizable LoRa iGate software or an explicit\nstation self-description. It does not prove a live Internet connection.",
+                    "type": "boolean"
+                },
                 "is_object": {
                     "description": "IsObject is true for APRS objects and items; false for regular stations.",
                     "type": "boolean"
@@ -12194,6 +12198,10 @@
                 },
                 "symbol_table": {
                     "description": "SymbolTable is the APRS symbol table character (\"/\" primary, \"\\\\\" alternate, or an overlay char).",
+                    "type": "string"
+                },
+                "tocall": {
+                    "description": "ToCall identifies the sender's APRS software/device, not a relay's.",
                     "type": "string"
                 },
                 "via": {

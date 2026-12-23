@@ -325,6 +325,9 @@ func (c *MemCache) prune() {
 }
 
 func updateMetadata(s *Station, e *CacheEntry, now time.Time) {
+	if e.ToCall != "" {
+		s.ToCall = e.ToCall
+	}
 	if e.Symbol != [2]byte{} {
 		s.Symbol = e.Symbol
 	}

@@ -69,3 +69,26 @@ test('parseLayerToggles supplies heatmap defaults for old blobs', () => {
   assert.equal(got.directRxHeatmap, false);
   assert.equal(got.directRxHeatmapOpacity, 0.8);
 });
+
+test('new source checkboxes preserve the old full-view and subset preferences', () => {
+  for (let mask = 0; mask < 8; mask++) {
+    const radioKeys = ['netAprsVhf', 'netLoraAprs', 'netMeshCom'];
+    const saved = Object.fromEntries(radioKeys.map((key, i) => [key, !!(mask & (1 << i))]));
+    const got = parseLayerToggles(JSON.stringify(saved));
+    assert.equal(got.netAprsIs, mask === 7);
+    assert.equal(got.netUnassigned, mask === 7);
+    assert.equal(got.netLoraIgates, mask === 7);
+    for (const key of radioKeys) assert.equal(got[key], saved[key]);
+  }
+  const fresh = parseLayerToggles(null);
+  assert.equal(fresh.netAprsIs, true);
+  assert.equal(fresh.netUnassigned, true);
+  assert.equal(fresh.netLoraIgates, true);
+});
+
+test('explicit source preferences survive reload independently of radio selections', () => {
+  const saved = { netAprsVhf: false, netLoraAprs: false, netMeshCom: false, netLoraIgates: false, netAprsIs: true, netUnassigned: false };
+  const first = parseLayerToggles(JSON.stringify(saved));
+  const second = parseLayerToggles(JSON.stringify(first));
+  for (const key of Object.keys(saved)) assert.equal(second[key], saved[key]);
+});

@@ -1,10 +1,20 @@
 // Explicit, browser-local channel assignments. KISS and SSIDs alone do not
-// identify a network. Unclassified Internet traffic stays in the all-net view.
+// identify a network. Internet and unassigned ingress have explicit filters.
 export const NETWORKS = [
   { id: 'aprs-vhf', key: 'netAprsVhf', label: 'APRS VHF' },
   { id: 'lora-aprs', key: 'netLoraAprs', label: 'LoRa APRS' },
   { id: 'meshcom', key: 'netMeshCom', label: 'MeshCom' },
 ];
+export const STATION_FILTERS = [
+  ...NETWORKS,
+  { key: 'netLoraIgates', label: 'LoRa iGates', hint: 'Erkennbare LoRa-iGate-Stationen, unabhängig vom Empfangsweg. Mit anderen Häkchen kombinierbar.' },
+];
+export const OTHER_SOURCE_FILTERS = [
+  { key: 'netAprsIs', label: 'APRS-IS' },
+  { key: 'netUnassigned', label: 'Nicht zugeordnet' },
+];
+export const SOURCE_FILTERS = [...NETWORKS, ...OTHER_SOURCE_FILTERS];
+export const RECEPTION_FILTERS = [...STATION_FILTERS, ...OTHER_SOURCE_FILTERS];
 export const NETWORK_ASSIGNMENTS_KEY = 'gw_map_reception_networks';
 
 export function parseNetworkAssignments(raw) {
@@ -57,16 +67,19 @@ function latestFirst(a, b) {
 }
 
 export function projectReceptionNetworks(stations, assignments, toggles, cutoffMs) {
-  const enabled = NETWORKS.filter(n => toggles[n.key] !== false);
-  const all = enabled.length === NETWORKS.length;
+  // Preserve the aggregate's RF-reachability reconciliation in the full
+  // view. This affects presentation only; every ingress is filtered below.
+  const allSources = SOURCE_FILTERS.every(source => toggles[source.key] !== false);
   const shown = new Map();
   const trails = new Map();
-  if (!enabled.length) return { stations: shown, trails };
   for (const [call, station] of stations) {
     const views = receptionViews(station).filter(view => {
       if (Date.parse(view.last_heard) < cutoffMs || !view.positions?.length) return false;
       const network = networkForReception(view, assignments);
-      return all || (network && enabled.some(n => n.id === network.id));
+      const key = view.via === 'is' || view.direction === 'IS' ? 'netAprsIs'
+        : network?.key || 'netUnassigned';
+      const gateSelected = toggles.netLoraIgates !== false && !view.is_object && view.is_lora_igate === true;
+      return toggles[key] !== false || gateSelected;
     });
     if (!views.length) continue;
     views.sort((a, b) => latestFirst(a.positions[0], b.positions[0]) || a.channel - b.channel);
@@ -74,15 +87,17 @@ export function projectReceptionNetworks(stations, assignments, toggles, cutoffM
     const names = NETWORKS.filter(n => views.some(v => networkForReception(v, assignments)?.id === n.id)).map(n => n.label);
     const received = [...new Set(views.map(v => {
       const network = networkForReception(v, assignments);
-      return `${network?.label || (v.direction === 'IS' || v.via === 'is' ? 'APRS-IS' : 'Nicht zugeordnet')} · Ch ${v.channel}`;
+      if (v.direction === 'IS' || v.via === 'is') return 'APRS-IS';
+      return `${network?.label || 'Nicht zugeordnet'} · Ch ${v.channel}`;
     }))];
     const newest = views[0];
     const direct = views.map(v => v.last_direct_heard).filter(Boolean).sort((a, b) => Date.parse(b) - Date.parse(a))[0];
-    const projected = { ...(all ? station : newest), callsign: station.callsign,
+    const projected = { ...(allSources ? station : newest), callsign: station.callsign,
       source: station.source, is_object: station.is_object,
-      positions: all ? station.positions : positions,
-      last_direct_heard: all ? station.last_direct_heard : direct,
-      weather: all ? station.weather : views.find(v => v.weather)?.weather,
+      positions: allSources ? station.positions : positions,
+      last_direct_heard: allSources ? station.last_direct_heard : direct,
+      weather: allSources ? station.weather : views.find(v => v.weather)?.weather,
+      is_lora_igate: views.some(v => !v.is_object && v.is_lora_igate === true),
       network_names: names, reception_labels: received };
     shown.set(call, projected);
     // Independent histories prevent a line between different networks' fixes.

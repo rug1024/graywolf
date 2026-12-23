@@ -116,3 +116,47 @@ Every future build delivery must include a plain-text installation guide as a do
   popup. Keep the existing APRS symbols and supplied theme typography.
 - Preserve the current all-traffic map view with the default selection.
   Unclassified APRS-IS traffic must not be falsely labeled VHF or LoRa.
+
+# Reception-filter correction prepared after build 93bcd63b
+
+- The user reported that the three individual radio views do not add up to
+  the all-three view. Build 93bcd63b treated all three checked as an
+  implicit bypass for APRS-IS and unassigned ingress; this is misleading.
+- Prepared correction adds explicit APRS-IS and Nicht zugeordnet checkboxes.
+  Filtered station membership is always the union of enabled sources.
+  No hidden source is enabled by selecting the third radio network.
+- Preserve full-view aggregate RF-reachability reconciliation, per-origin
+  trails, MC badges and source-specific positions/weather in subsets.
+- Fresh browsers enable all five sources. Migrate legacy subset preferences
+  without silently turning on the two extra sources.
+- Keep the expanded desktop layer card within the map height and scroll
+  its body so the extra source checkboxes cannot hide lower controls.
+- The empty LoRa screenshot does not establish a routing bug or wrong
+  mapping. Verify the operator's actual channel assignments and reception
+  interval before drawing that conclusion. No new release build is
+  authorized by this bug report.
+
+# Fourth station selector: LoRa iGates (prepared, not built)
+
+- The user explicitly requested a fourth checkbox selecting LoRa iGate
+  stations. Keep APRS VHF, LoRa APRS and MeshCom as the first three; the
+  fourth is LoRa iGates (`netLoraIgates`). APRS-IS and Nicht zugeordnet
+  remain visible under Weitere Quellen.
+- This is an additive station-type selector, independent of ingress. With
+  only this selector enabled, recognized gateways received over APRS-IS
+  are visible without also including ordinary trackers or all IS traffic.
+- Use the sender's own TOCALL through extraction, memory, history and the
+  stations API. Preserve per-origin identity and unwrap third-party traffic
+  before taking its TOCALL; a relay's identity must not classify its tracker.
+- `aprs.IsLoRaIGate` accepts known LoRa iGate-class software or a clear
+  leading self-description such as LoRa APRS iGate. Known trackers, mere
+  mentions in paths/URLs and ambiguous digi/tracker firmware without a
+  self-description are excluded. This is advertised identity, not proof
+  of an active Internet connection. Older history gains TOCALL on later
+  beacons; never invent it from an SSID or generic LoRa text.
+- Persist only the identifier in additive history column `tocall`; compute
+  `is_lora_igate` for map DTOs. Send explicit false in deltas so a former
+  gateway classification can clear. Keep the existing theme and symbols.
+- Preserve old subset preferences when adding this checkbox. Existing
+  source filters and time/Direct RX/RF Only/layer filters still apply as
+  documented. Do not start a build for this request.

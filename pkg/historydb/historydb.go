@@ -128,15 +128,16 @@ func (d *DB) WriteEntries(entries []stationcache.CacheEntry) error {
 				directHeard = e.Timestamp
 			}
 			if err := tx.Exec(`
-				INSERT INTO stations (key, callsign, is_object, source, symbol, via, path, hops, direction, channel, gated, comment, last_heard, last_direct_heard)
-				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+				INSERT INTO stations (key, callsign, is_object, source, symbol, via, path, hops, direction, channel, gated, comment, last_heard, last_direct_heard, tocall)
+				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 				ON CONFLICT(key) DO UPDATE SET
 					callsign=excluded.callsign, source=excluded.source, symbol=excluded.symbol, via=excluded.via,
 					path=excluded.path, hops=excluded.hops, direction=excluded.direction,
 					channel=excluded.channel, gated=excluded.gated, comment=excluded.comment, last_heard=excluded.last_heard,
-					last_direct_heard=MAX(COALESCE(stations.last_direct_heard, excluded.last_direct_heard), excluded.last_direct_heard)`,
+					last_direct_heard=MAX(COALESCE(stations.last_direct_heard, excluded.last_direct_heard), excluded.last_direct_heard),
+					tocall=COALESCE(NULLIF(excluded.tocall, ''), stations.tocall)`,
 				e.Key, e.Callsign, e.IsObject, e.Source, e.Symbol[:], e.Via, string(pathJSON),
-				e.Hops, e.Direction, e.Channel, e.Gated, e.Comment, time.Now(), directHeard,
+				e.Hops, e.Direction, e.Channel, e.Gated, e.Comment, time.Now(), directHeard, e.ToCall,
 			).Error; err != nil {
 				return fmt.Errorf("upsert station %s: %w", e.Key, err)
 			}
@@ -275,6 +276,7 @@ func (d *DB) LoadRecent(maxAge time.Duration, trailLimit int) (map[string]*stati
 	type stationRow struct {
 		Key             string
 		Callsign        string
+		ToCall          string `gorm:"column:tocall"`
 		IsObject        bool
 		Source          string
 		Symbol          []byte
@@ -290,7 +292,7 @@ func (d *DB) LoadRecent(maxAge time.Duration, trailLimit int) (map[string]*stati
 	}
 	var rows []stationRow
 	if err := d.db.Raw(
-		"SELECT key, callsign, is_object, source, symbol, via, path, hops, direction, channel, gated, comment, last_heard, last_direct_heard FROM stations WHERE last_heard >= ?",
+		"SELECT key, callsign, is_object, source, symbol, via, path, hops, direction, channel, gated, comment, last_heard, last_direct_heard, tocall FROM stations WHERE last_heard >= ?",
 		cutoff,
 	).Scan(&rows).Error; err != nil {
 		return nil, fmt.Errorf("load stations: %w", err)
@@ -301,6 +303,7 @@ func (d *DB) LoadRecent(maxAge time.Duration, trailLimit int) (map[string]*stati
 		s := &stationcache.Station{
 			Key:             r.Key,
 			Callsign:        r.Callsign,
+			ToCall:          r.ToCall,
 			IsObject:        r.IsObject,
 			Source:          r.Source,
 			Via:             r.Via,
@@ -576,6 +579,7 @@ func bootstrap(db *gorm.DB) error {
 		`ALTER TABLE stations ADD COLUMN gated INTEGER NOT NULL DEFAULT 0`,
 		`ALTER TABLE positions ADD COLUMN gated INTEGER NOT NULL DEFAULT 0`,
 		`ALTER TABLE stations ADD COLUMN last_direct_heard DATETIME`,
+		`ALTER TABLE stations ADD COLUMN tocall TEXT NOT NULL DEFAULT ''`,
 		`ALTER TABLE stations ADD COLUMN source TEXT NOT NULL DEFAULT ''`,
 		`ALTER TABLE positions ADD COLUMN via TEXT NOT NULL DEFAULT 'rf'`,
 		`ALTER TABLE positions ADD COLUMN path TEXT NOT NULL DEFAULT '[]'`,

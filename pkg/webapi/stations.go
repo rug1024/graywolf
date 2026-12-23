@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/chrissnell/graywolf/pkg/aprs"
 	"github.com/chrissnell/graywolf/pkg/stationcache"
 )
 
@@ -26,6 +27,11 @@ type StationDTO struct {
 	Receptions []StationDTO `json:"receptions,omitempty"`
 	// Callsign is the station or object name (APRS callsign-SSID for stations, object/item name otherwise).
 	Callsign string `json:"callsign"`
+	// ToCall identifies the sender's APRS software/device, not a relay's.
+	ToCall string `json:"tocall,omitempty"`
+	// IsLoRaIGate is true for recognizable LoRa iGate software or an explicit
+	// station self-description. It does not prove a live Internet connection.
+	IsLoRaIGate bool `json:"is_lora_igate"`
 	// IsObject is true for APRS objects and items; false for regular stations.
 	IsObject bool `json:"is_object,omitempty"`
 	// Source is the originating station's callsign for an object/item — the station that created and transmitted it, which may differ from the digipeater that relayed it. Empty for regular stations, where Callsign already is the source.
@@ -315,6 +321,8 @@ func collectDigiCallsigns(stations []stationcache.Station) []string {
 func stationToDTO(s stationcache.Station, isDelta, includeWeather bool, digiPos map[string]stationcache.LatLon, trailCutoff time.Time) StationDTO {
 	dto := StationDTO{
 		Callsign:        s.Callsign,
+		ToCall:          s.ToCall,
+		IsLoRaIGate:     !s.IsObject && aprs.IsLoRaIGate(s.ToCall, s.Comment),
 		IsObject:        s.IsObject,
 		Source:          s.Source,
 		SymbolTable:     string(rune(s.Symbol[0])),
