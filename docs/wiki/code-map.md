@@ -502,3 +502,25 @@ Only the identifier is persisted, not a stale classification. Legacy
 history without TOCALL can match a clear self-description or waits for a
 new identifying beacon. Source snapshots retain their own identifier.
 The map popup labels recognized iGates using the supplied typography.
+
+## APRS Logs query ordering (server fork)
+
+`Logs.svelte` sends search text (`q`), direction and the result limit to
+`GET /api/packets`. `packetlog.Filter.Search` matches case-insensitive
+substrings in the display line or decoded source/destination. All predicates
+run before the query selects the newest N matching entries. Fetching the
+globally newest 100 and filtering them in the browser hid infrequent RF
+packets behind APRS-IS traffic, including when following the map popup's
+station-log link. CSV exports use the same matched records as the viewer.
+
+`packet-log-query.js` builds escaped query parameters and owns the in-flight
+query guard. The route debounces explicit filter changes independently of
+auto-refresh, ignores stale-filter responses and suppresses writes after
+unmount. Matching-query polls share pending work so slow responses can
+still complete. Regression tests exercise filter changes and failed retries.
+
+The application wiring configures the ring for 5000 entries / 120 minutes
+(`pkg/app/wiring.go`); standalone packetlog defaults are smaller. Retention
+is still bounded and memory-only, unlike optional persistent station history.
+A map marker does not guarantee its raw packet remains in the current log.
+The query-order fix does not reconstruct missing packets or change RF ingest.

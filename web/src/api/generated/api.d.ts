@@ -9479,6 +9479,8 @@ export interface operations {
                 channel?: number;
                 /** @description Cap result count (non-negative) */
                 limit?: number;
+                /** @description Case-insensitive callsign, destination or display search, applied before limit */
+                q?: string;
             };
             header?: never;
             path?: never;

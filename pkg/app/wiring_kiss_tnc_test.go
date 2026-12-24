@@ -244,6 +244,34 @@ func TestKissTncRxFanout(t *testing.T) {
 	}
 }
 
+func TestKissTncLoRaPositionReachesCacheAndPacketLog(t *testing.T) {
+	h := newKissTncHarness(t)
+	defer h.stop()
+	addr := h.startKissServer(10, kiss.ModeTnc, 4)
+	frame := buildUIFrame(t, "KD7ABC-7", "!4000.00N/10500.00W>", nil)
+	raw, err := frame.Encode()
+	if err != nil {
+		t.Fatal(err)
+	}
+	conn, err := net.Dial("tcp", addr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	if _, err := conn.Write(kiss.Encode(0, raw)); err != nil {
+		t.Fatal(err)
+	}
+	h.waitDispatched(1, 2*time.Second)
+	stations := h.app.stationCache.QueryBBox(stationcache.BBox{SwLat: -90, SwLon: -180, NeLat: 90, NeLon: 180}, time.Hour)
+	if len(stations) != 1 || stations[0].Callsign != "KD7ABC-7" || len(stations[0].Receptions) != 1 || stations[0].Receptions[0].Channel != 4 {
+		t.Fatalf("LoRa position not retained on the actual ingress: %+v", stations)
+	}
+	entries := h.app.plog.Query(packetlog.Filter{Channel: 4, Direction: packetlog.DirRX, Search: "KD7ABC-7", Limit: 1})
+	if len(entries) != 1 || entries[0].Source != "kiss-tnc" || entries[0].Decoded == nil || entries[0].Decoded.Source != "KD7ABC-7" {
+		t.Fatalf("cached LoRa reception missing from packet log: %+v", entries)
+	}
+}
+
 // waitForCaptures blocks until rec has at least n captures. Fails the
 // test on timeout.
 func waitForCaptures(t *testing.T, rec *testtx.Recorder, n int, timeout time.Duration) {

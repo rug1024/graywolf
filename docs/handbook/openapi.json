@@ -6145,6 +6145,12 @@
                         "description": "Cap result count (non-negative)",
                         "name": "limit",
                         "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Case-insensitive callsign, destination or display search, applied before limit",
+                        "name": "q",
+                        "in": "query"
                     }
                 ],
                 "responses": {

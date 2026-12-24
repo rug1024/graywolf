@@ -147,3 +147,20 @@ is not a live Internet-connectivity check and cannot identify every
 gateway that omits its role. All 621 web tests passed, including all 64
 source/type combinations; affected Go packages and generated API checks
 are checked separately. No new server build has been started.
+
+## APRS Logs search prepared, 24 December 2026
+
+After delivery of 643c60ea, a station visible as direct LoRa RX was absent
+from a 100-row export. The export covers less than three minutes, while
+the map showed the station as four minutes old. Confirmed code defect:
+search and direction were evaluated after the global newest-100 response.
+The prepared fix moves filtering ahead of the server-side result limit,
+keeps explicit filter changes usable while polling is paused and prevents
+stale requests from replacing newer selections. Existing retention and
+on-air behavior remain unchanged. The supplied export alone cannot prove
+whether the actual older packet remains in the memory-only ring.
+
+Validation includes 628 web tests, generated API/client checks, Go packet
+log/API/app regressions and packetlog race tests. A KISS reception on a
+non-default channel is asserted in both station cache and log. No release
+build has been started for this change.

@@ -7,6 +7,7 @@
 package packetlog
 
 import (
+	"strings"
 	"sync"
 	"time"
 
@@ -184,6 +185,7 @@ type Filter struct {
 	Direction Direction // empty = any
 	Channel   int       // -1 = any; otherwise match Channel exactly
 	Limit     int       // <=0 = no cap (beyond ring size)
+	Search    string    // case-insensitive substring in display/source callsign/destination
 }
 
 // Query returns entries matching f in chronological order (oldest
@@ -196,6 +198,7 @@ func (l *Log) Query(f Filter) []Entry {
 		return nil
 	}
 	out := make([]Entry, 0, l.size)
+	search := strings.ToLower(strings.TrimSpace(f.Search))
 	start := (l.head - l.size + l.cap) % l.cap
 	for i := 0; i < l.size; i++ {
 		idx := (start + i) % l.cap
@@ -215,6 +218,9 @@ func (l *Log) Query(f Filter) []Entry {
 		if f.Channel > 0 && uint32(f.Channel) != e.Channel {
 			continue
 		}
+		if search != "" && !matchesSearch(e, search) {
+			continue
+		}
 		out = append(out, e)
 	}
 	// Return the newest entries when limit is set
@@ -222,6 +228,15 @@ func (l *Log) Query(f Filter) []Entry {
 		out = out[len(out)-f.Limit:]
 	}
 	return out
+}
+
+func matchesSearch(e Entry, search string) bool {
+	if strings.Contains(strings.ToLower(e.Display), search) {
+		return true
+	}
+	return e.Decoded != nil &&
+		(strings.Contains(strings.ToLower(e.Decoded.Source), search) ||
+			strings.Contains(strings.ToLower(e.Decoded.Dest), search))
 }
 
 // Stats exposes gauges for metrics.

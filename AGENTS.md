@@ -160,3 +160,26 @@ Every future build delivery must include a plain-text installation guide as a do
 - Preserve old subset preferences when adding this checkbox. Existing
   source filters and time/Direct RX/RF Only/layer filters still apply as
   documented. Do not start a build for this request.
+
+# APRS log search correction (2026-12-24, prepared after 643c60ea)
+
+- Latest delivered ARM64 server artifact is 643c60ea. The user reported a
+  station shown as direct LoRa RX on channel 4 but absent from APRS Logs.
+- The supplied CSV contains only 100 globally newest records, covering
+  less than three minutes. The screenshot's station is four minutes old.
+  This is consistent with the display limit; it does not prove that the
+  actual raw reception is still retained. Map history and the packet ring
+  have separate lifetimes, and a restart clears the in-memory packet log.
+- The app configures packetlog with capacity 5000 and age 120 minutes.
+  Logs.svelte previously fetched the global newest 100 before filtering
+  search/direction locally, so the map's station-log link could return an
+  empty view even while the matching RF record remained in the server ring.
+- Prepared fix passes text `q` and direction to GET /api/packets.
+  packetlog.Query applies them before Limit. Keep ordinary free-text
+  source/destination/display matching and the existing buffer retention.
+- Search/direction/limit changes fetch with a short debounce even with
+  polling disabled; avoid overlapping same-query polls and stale responses
+  replacing the current selection. CSV exports the matched response.
+- Regressions cover a channel-4 KISS position reaching both map cache and
+  packet log, and retrieval behind more than 100 newer Internet packets.
+  No release build is authorized by this report.
