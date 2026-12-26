@@ -210,3 +210,26 @@ Every future build delivery must include a plain-text installation guide as a do
 - A new APK is not proven to fix the reported KISS symptoms: the radio
   network map selection does not change KISS framing. Await the operator's
   symptom details and verify the actual Raspi-to-Android link on hardware.
+
+
+# Fresh Android installation authorized (2026-12-26, supersedes old-key block)
+
+- The user explicitly accepted uninstalling the old app for this refresh.
+  A new signing key is therefore authorized for this fresh installation.
+  The earlier prohibition on replacing the lost original key no longer
+  blocks this requested build; never describe this APK as an update over
+  the older 5e8aef2e certificate installation.
+- The new baseline public certificate SHA-256 is
+  `ba4cec58885da3baf961345c01f3898c70a508b186b90407b37fa026ac5e7e8a`.
+  Future updates must retain this new key and verify the actual APK with
+  apksigner before delivery. Do not generate another key on cache miss.
+- CI builds an unsigned release intermediate and packages the SDK's public
+  apksigner.jar for local verification. The final private signing key must
+  never enter the repository, workflow logs or public Actions artifacts.
+  Its local owner-only directory is
+  `/home/agent/.config/graywolf-signing/2026-12-26/`.
+- Arrange an approved durable private backup before claiming long-term
+  signing-key retention. A workspace directory alone is not that backup.
+- Deliver the signed APK with checksum and plain INSTALL.txt. Explain the
+  one-time uninstall/data reset and re-entry of KISS/channel settings.
+  No Pi or tracker firmware build is authorized by this Android request.

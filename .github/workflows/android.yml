@@ -64,22 +64,9 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      # The installed mod requires the original certificate. A missing cache
-      # must stop this job before Gradle can generate a different debug key.
-      - name: Restore original mod signing key (never generate a replacement)
-        id: debug-keystore
-        uses: actions/cache/restore@v4
-        with:
-          path: ~/.config/.android/debug.keystore
-          key: graywolf-debug-keystore-v1
-          fail-on-cache-miss: true
-
-      - name: Verify the original signing certificate
-        run: |
-          set -euo pipefail
-          signer_sha256="$(keytool -exportcert -keystore "$HOME/.config/.android/debug.keystore" -alias androiddebugkey -storepass android | sha256sum | cut -d ' ' -f 1)"
-          test "$signer_sha256" = '5e8aef2ea71a52a84e723974317c6af39549fb9167d6ff8639cb23d7eae299eb'
-          echo "Original Android signing certificate verified."
+      # This refresh is explicitly authorized as a fresh installation.
+      # Build an unsigned intermediate; final signing happens outside CI
+      # with the retained private mod key. Never generate/cache a CI key.
 
       # Node is needed by the Gradle webBuild task, which runs
       # `npx vite build` to refresh web/dist before goCrossCompile
@@ -178,7 +165,7 @@ jobs:
           --tests 'com.nw5w.graywolf.gps.GpsAdapterTest'
           --no-daemon --stacktrace
 
-      - name: Build debug APK
+      - name: Build unsigned release APK for private mod signing
         working-directory: android
         # Do NOT use `env: ANDROID_NDK_ROOT: ${{ env.ANDROID_NDK_HOME }}`
         # here. `${{ env.X }}` evaluates against the workflow-context env,
@@ -193,20 +180,24 @@ jobs:
         # Exec task would otherwise buffer and discard. On failure the
         # actual error message lands in the run log instead of just
         # "Process 'command 'go'' finished with non-zero exit value 1".
-        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace --info
+        run: ./gradlew :app:assembleRelease --no-daemon --stacktrace --info
 
-      - name: Verify the built APK uses the original certificate
+      - name: Stage unsigned intermediate and public verification tools
         run: |
           set -euo pipefail
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs android/app/build/outputs/apk/debug/app-debug.apk | tee android-signature-verification.txt
-          grep -F 'Signer #1 certificate SHA-256 digest: 5e8aef2ea71a52a84e723974317c6af39549fb9167d6ff8639cb23d7eae299eb' android-signature-verification.txt
+          mkdir -p staging-android
+          cp android/app/build/outputs/apk/release/app-release-unsigned.apk staging-android/graywolf-mod-unsigned.apk
+          cp "$ANDROID_HOME/build-tools/36.0.0/lib/apksigner.jar" staging-android/apksigner.jar
+          git rev-parse HEAD > staging-android/source-revision.txt
+          (cd staging-android && sha256sum graywolf-mod-unsigned.apk apksigner.jar > SHA256SUMS.txt)
 
-      - name: Upload debug APK
+      - name: Upload unsigned intermediate (not an installable update)
         uses: actions/upload-artifact@v5
         with:
-          name: graywolf-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: graywolf-mod-android-unsigned
+          path: staging-android/
           retention-days: 7
+          if-no-files-found: error
 
   # ------------------------------------------------------------------
   # release-sign — only on v* tag pushes. Builds a release-signed

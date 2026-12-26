@@ -201,3 +201,15 @@ TestReconnectReHandshakes. CI's default script invocation still runs the
 complete package. Android/NDK/Kotlin compilation has not been performed
 for this blocked delivery. The workflow also checks the actual APK with
 apksigner after compilation, in addition to its key preflight.
+
+
+### Fresh-install exception accepted
+
+The operator subsequently accepted uninstalling the old app. A new private
+signing key is authorized for this fresh install; the old-key block above
+is historical. Its new public-certificate SHA-256 is
+ba4cec58885da3baf961345c01f3898c70a508b186b90407b37fa026ac5e7e8a.
+The workflow builds an unsigned release intermediate for final private
+local signing, and does not create an ephemeral CI signing baseline.
+No private key is put into source, logs or public Actions artifacts.
+A durable private key backup remains to be arranged with the operator.

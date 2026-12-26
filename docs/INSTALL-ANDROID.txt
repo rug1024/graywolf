@@ -1,0 +1,40 @@
+Graywolf Mod Android - Neuinstallation __COMMIT__
+
+Datei: graywolf-mod-__COMMIT__-android.apk
+Quellstand: __FULL_COMMIT__
+Paketname: com.nw5w.graywolf
+
+Dieser Build verwendet einen NEUEN Signaturschluessel. Der Nutzer hat die
+Neuinstallation ausdruecklich akzeptiert. Ein Update ueber die alte APK
+mit dem frueheren Zertifikat ist deshalb nicht moeglich.
+
+1. Vor dem Deinstallieren bei Bedarf Rufzeichen, KISS-Verbindungen,
+   Kanalzuordnung und weitere benoetigte Einstellungen notieren.
+   Beim Deinstallieren gehen lokale App-Einstellungen und der lokale
+   Nachrichtenverlauf verloren.
+2. Die bestehende Graywolf-App auf Android beenden und deinstallieren.
+3. Die neue APK auf das Smartphone kopieren und ueber den Dateimanager
+   installieren. Falls erforderlich, fuer diesen Dateimanager das
+   Installieren von Apps aus dieser Quelle erlauben.
+4. Graywolf starten und das Rufzeichen sowie die bisherigen KISS-Daten
+   fuer den Raspi neu eintragen: Adresse, Port, Modus und Kanalzuordnung.
+   Die Radio-/Bluetooth-Berechtigungen nur passend zur verwendeten
+   Anbindung erteilen. Bei gewuenschtem Senden auch die TX-Freigaben pruefen.
+5. Unter Live Map die Empfangsnetze den lokalen Empfangskanaelen zuordnen.
+   Fuer eine vollstaendige Ansicht Direct RX und RF Only ausschalten.
+   Die Auswahl wird in dieser App beziehungsweise im Browser gespeichert.
+6. Wenn der Raspi das iGate uebernimmt, RF->APRS-IS in der Android-App
+   ausgeschaltet lassen, sofern keine zusaetzliche Weiterleitung gewollt ist.
+7. Empfang und Senden ueber KISS auf den Geraeten pruefen. Der neue Build
+   ist kein Nachweis fuer die Ursache des gemeldeten KISS-Problems.
+
+Pruefung auf Windows (PowerShell, im Downloadordner):
+Get-FileHash .\graywolf-mod-__COMMIT__-android.apk -Algorithm SHA256
+Den Wert mit SHA256SUMS.txt vergleichen.
+
+Neues oeffentliches Signaturzertifikat, SHA-256:
+ba4cec58885da3baf961345c01f3898c70a508b186b90407b37fa026ac5e7e8a
+
+Der private Signaturschluessel ist nicht im APK-Paket enthalten.
+Spaetere Updates dieser Neuinstallation muessen denselben neuen
+Signaturschluessel verwenden.
