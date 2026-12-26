@@ -45,7 +45,7 @@ jobs:
 
       - name: Test Go and web
         run: |
-          go test ./pkg/aprs ./pkg/app ./pkg/igate ./pkg/txgovernor ./pkg/webapi ./pkg/messages
+          go test ./pkg/aprs ./pkg/app ./pkg/igate ./pkg/txgovernor ./pkg/webapi ./pkg/messages ./pkg/stationcache ./pkg/historydb
           npm ci --prefix web --no-audit --no-fund --include=optional
           npm test --prefix web
           npm run build --prefix web

@@ -36,13 +36,23 @@ Erwartete Version beider Programme: __VERSION__
 Anschliessend die Weboberflaeche mit Strg+F5 neu laden.
 Bei Startproblemen: sudo journalctl -u graywolf.service -n 80 --no-pager
 
-Android
--------
-Das Paket graywolf-mod-__COMMIT__-compatible-update.zip entpacken.
-Die enthaltene graywolf-mod-__COMMIT__-update.apk als Update installieren.
-Die vorhandene App NICHT deinstallieren: Einstellungen und Nachrichten
-sollen erhalten bleiben. Die Update-APK wird mit dem bisherigen Schluessel
-signiert; der Build prueft den SHA-256-Fingerabdruck des Zertifikats:
-5e8aef2ea71a52a84e723974317c6af39549fb9167d6ff8639cb23d7eae299eb
+Kartenfilter fuer Empfangsnetze
+------------------------------
+Unter Map Layers > Empfangsnetze > Kanalzuordnung jeden Empfangskanal
+einmal APRS VHF, LoRa APRS oder MeshCom zuordnen. Diese Zuordnung und
+die unabhaengigen Haken werden pro Browser gespeichert.
+APRS-IS und Nicht zugeordnet haben eigene Haken. Jede Kombination zeigt
+nur die ausdruecklich ausgewaehlten Quellen. Im frischen Browser sind alle
+fuenf Empfangsquellen und der iGate-Selektor aktiv. Bestehende Teilansichten bleiben beim Update erhalten.
+MeshCom erhaelt ein MC-Label.
+Alte Verlaufsdaten enthalten teilweise nur einen Empfangsweg; weitere
+Empfangswege werden ab diesem Build getrennt gespeichert.
 
-Das rohe Zwischenartefakt graywolf-debug-apk ist nicht das Update-Paket.
+Der vierte Haupt-Haken LoRa iGates zeigt erkennbare LoRa-iGate-Stationen
+unabhaengig vom Empfangskanal, auch ueber APRS-IS. Fuer eine reine
+iGate-Ansicht im Abschnitt Empfangsnetze nur diesen Haken aktivieren;
+auch die beiden Haken unter Weitere Quellen ausschalten. Stations bleibt an.
+TOCALL und eindeutige Selbstauskunft dienen zur Erkennung. Bekannte Tracker
+werden ausgeschlossen. Nicht jede Station gibt ihren Typ eindeutig an.
+Die Erkennung bestaetigt keine aktive Internetverbindung. Aeltere Daten
+erhalten die Geraetekennung mit spaeteren Beacons.

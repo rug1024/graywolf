@@ -114,22 +114,30 @@ func (d *DB) WriteEntries(entries []stationcache.CacheEntry) error {
 
 			if e.Killed {
 				// CASCADE deletes positions and weather.
-				if err := tx.Exec("DELETE FROM stations WHERE key = ?", e.Key).Error; err != nil {
+				// Kill both the aggregate and every reserved per-ingress copy.
+				// Suffix equality stays literal for object names containing %/_ .
+				if err := tx.Exec("DELETE FROM stations WHERE key = ? OR (substr(key, 1, 3) = 'rx:' AND substr(key, -length(?)) = ?)", e.Key, ":"+e.Key, ":"+e.Key).Error; err != nil {
 					return err
 				}
 				continue
 			}
 
 			pathJSON, _ := json.Marshal(e.Path)
+			var directHeard time.Time
+			if e.Direction == "RX" && e.Hops == 0 && !e.Gated {
+				directHeard = e.Timestamp
+			}
 			if err := tx.Exec(`
-				INSERT INTO stations (key, callsign, is_object, source, symbol, via, path, hops, direction, channel, comment, last_heard)
-				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+				INSERT INTO stations (key, callsign, is_object, source, symbol, via, path, hops, direction, channel, gated, comment, last_heard, last_direct_heard, tocall)
+				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 				ON CONFLICT(key) DO UPDATE SET
 					callsign=excluded.callsign, source=excluded.source, symbol=excluded.symbol, via=excluded.via,
 					path=excluded.path, hops=excluded.hops, direction=excluded.direction,
-					channel=excluded.channel, comment=excluded.comment, last_heard=excluded.last_heard`,
+					channel=excluded.channel, gated=excluded.gated, comment=excluded.comment, last_heard=excluded.last_heard,
+					last_direct_heard=MAX(COALESCE(stations.last_direct_heard, excluded.last_direct_heard), excluded.last_direct_heard),
+					tocall=COALESCE(NULLIF(excluded.tocall, ''), stations.tocall)`,
 				e.Key, e.Callsign, e.IsObject, e.Source, e.Symbol[:], e.Via, string(pathJSON),
-				e.Hops, e.Direction, e.Channel, e.Comment, time.Now(),
+				e.Hops, e.Direction, e.Channel, e.Gated, e.Comment, time.Now(), directHeard, e.ToCall,
 			).Error; err != nil {
 				return fmt.Errorf("upsert station %s: %w", e.Key, err)
 			}
@@ -195,11 +203,11 @@ func insertPositionIfMoved(tx *gorm.DB, e *stationcache.CacheEntry) error {
 		// the stored copy is not direct (latest-wins among non-direct).
 		// Mirrors MemCache.Update's static-re-beacon branch.
 		newDirect := 0
-		if e.Direction == "RX" && e.Hops == 0 {
+		if e.Direction == "RX" && e.Hops == 0 && !e.Gated {
 			newDirect = 1
 		}
 		// keep == 1 means: overwrite the path metadata for this row.
-		const keep = `(? = 1 OR NOT (direction = 'RX' AND hops = 0))`
+		const keep = `(? = 1 OR NOT (direction = 'RX' AND hops = 0 AND gated = 0))`
 		return tx.Exec(
 			`UPDATE positions SET
 				timestamp = ?,
@@ -208,7 +216,8 @@ func insertPositionIfMoved(tx *gorm.DB, e *stationcache.CacheEntry) error {
 				path      = CASE WHEN `+keep+` THEN ? ELSE path END,
 				hops      = CASE WHEN `+keep+` THEN ? ELSE hops END,
 				direction = CASE WHEN `+keep+` THEN ? ELSE direction END,
-				channel   = CASE WHEN `+keep+` THEN ? ELSE channel END
+				channel   = CASE WHEN `+keep+` THEN ? ELSE channel END,
+				gated     = CASE WHEN `+keep+` THEN ? ELSE gated END
 			 WHERE station_key = ? AND id = (
 				SELECT id FROM positions WHERE station_key = ? ORDER BY timestamp DESC LIMIT 1
 			)`,
@@ -218,15 +227,16 @@ func insertPositionIfMoved(tx *gorm.DB, e *stationcache.CacheEntry) error {
 			newDirect, e.Hops,
 			newDirect, e.Direction,
 			newDirect, e.Channel,
+			newDirect, e.Gated,
 			e.Key, e.Key,
 		).Error
 	}
 
 	return tx.Exec(
-		`INSERT INTO positions (station_key, lat, lon, alt, has_alt, speed, course, has_course, via, path, hops, direction, channel, comment, timestamp)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		`INSERT INTO positions (station_key, lat, lon, alt, has_alt, speed, course, has_course, via, path, hops, direction, channel, gated, comment, timestamp)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		e.Key, e.Lat, e.Lon, e.Alt, e.HasAlt, e.Speed, e.Course, e.HasCourse,
-		e.Via, string(pathJSON), e.Hops, e.Direction, e.Channel, e.Comment, e.Timestamp,
+		e.Via, string(pathJSON), e.Hops, e.Direction, e.Channel, e.Gated, e.Comment, e.Timestamp,
 	).Error
 }
 
@@ -264,22 +274,25 @@ func (d *DB) LoadRecent(maxAge time.Duration, trailLimit int) (map[string]*stati
 	cutoff := time.Now().Add(-maxAge)
 
 	type stationRow struct {
-		Key       string
-		Callsign  string
-		IsObject  bool
-		Source    string
-		Symbol    []byte
-		Via       string
-		Path      string
-		Hops      int
-		Direction string
-		Channel   uint32
-		Comment   string
-		LastHeard time.Time
+		Key             string
+		Callsign        string
+		ToCall          string `gorm:"column:tocall"`
+		IsObject        bool
+		Source          string
+		Symbol          []byte
+		Via             string
+		Path            string
+		Hops            int
+		Direction       string
+		Channel         uint32
+		Gated           bool
+		Comment         string
+		LastHeard       time.Time
+		LastDirectHeard time.Time
 	}
 	var rows []stationRow
 	if err := d.db.Raw(
-		"SELECT key, callsign, is_object, source, symbol, via, path, hops, direction, channel, comment, last_heard FROM stations WHERE last_heard >= ?",
+		"SELECT key, callsign, is_object, source, symbol, via, path, hops, direction, channel, gated, comment, last_heard, last_direct_heard, tocall FROM stations WHERE last_heard >= ?",
 		cutoff,
 	).Scan(&rows).Error; err != nil {
 		return nil, fmt.Errorf("load stations: %w", err)
@@ -288,16 +301,19 @@ func (d *DB) LoadRecent(maxAge time.Duration, trailLimit int) (map[string]*stati
 	out := make(map[string]*stationcache.Station, len(rows))
 	for _, r := range rows {
 		s := &stationcache.Station{
-			Key:       r.Key,
-			Callsign:  r.Callsign,
-			IsObject:  r.IsObject,
-			Source:    r.Source,
-			Via:       r.Via,
-			Hops:      r.Hops,
-			Direction: r.Direction,
-			Channel:   r.Channel,
-			Comment:   r.Comment,
-			LastHeard: r.LastHeard,
+			Key:             r.Key,
+			Callsign:        r.Callsign,
+			ToCall:          r.ToCall,
+			IsObject:        r.IsObject,
+			Source:          r.Source,
+			Via:             r.Via,
+			Hops:            r.Hops,
+			Direction:       r.Direction,
+			Channel:         r.Channel,
+			Gated:           r.Gated,
+			Comment:         r.Comment,
+			LastHeard:       r.LastHeard,
+			LastDirectHeard: r.LastDirectHeard,
 		}
 		if len(r.Symbol) >= 2 {
 			s.Symbol = [2]byte{r.Symbol[0], r.Symbol[1]}
@@ -318,12 +334,13 @@ func (d *DB) LoadRecent(maxAge time.Duration, trailLimit int) (map[string]*stati
 			Hops      int
 			Direction string
 			Channel   uint32
+			Gated     bool
 			Comment   string
 			Timestamp time.Time
 		}
 		var posRows []posRow
 		if err := d.db.Raw(
-			"SELECT lat, lon, alt, has_alt, speed, course, has_course, via, path, hops, direction, channel, comment, timestamp FROM positions WHERE station_key = ? ORDER BY timestamp DESC LIMIT ?",
+			"SELECT lat, lon, alt, has_alt, speed, course, has_course, via, path, hops, direction, channel, gated, comment, timestamp FROM positions WHERE station_key = ? ORDER BY timestamp DESC LIMIT ?",
 			r.Key, trailLimit,
 		).Scan(&posRows).Error; err != nil {
 			return nil, fmt.Errorf("load positions for %s: %w", r.Key, err)
@@ -335,7 +352,7 @@ func (d *DB) LoadRecent(maxAge time.Duration, trailLimit int) (map[string]*stati
 				Alt: p.Alt, HasAlt: p.HasAlt,
 				Speed: p.Speed, Course: p.Course, HasCourse: p.HasCourse,
 				Via: p.Via, Hops: p.Hops,
-				Direction: p.Direction, Channel: p.Channel, Comment: p.Comment,
+				Direction: p.Direction, Channel: p.Channel, Gated: p.Gated, Comment: p.Comment,
 				Timestamp: p.Timestamp,
 			}
 			_ = json.Unmarshal([]byte(p.Path), &s.Positions[i].Path)
@@ -559,6 +576,10 @@ func bootstrap(db *gorm.DB) error {
 	// Migrate: add per-position metadata columns to existing databases.
 	// Errors are ignored (column already exists).
 	for _, m := range []string{
+		`ALTER TABLE stations ADD COLUMN gated INTEGER NOT NULL DEFAULT 0`,
+		`ALTER TABLE positions ADD COLUMN gated INTEGER NOT NULL DEFAULT 0`,
+		`ALTER TABLE stations ADD COLUMN last_direct_heard DATETIME`,
+		`ALTER TABLE stations ADD COLUMN tocall TEXT NOT NULL DEFAULT ''`,
 		`ALTER TABLE stations ADD COLUMN source TEXT NOT NULL DEFAULT ''`,
 		`ALTER TABLE positions ADD COLUMN via TEXT NOT NULL DEFAULT 'rf'`,
 		`ALTER TABLE positions ADD COLUMN path TEXT NOT NULL DEFAULT '[]'`,

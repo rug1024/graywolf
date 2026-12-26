@@ -1,4 +1,7 @@
 <script>
+  import { isSignalTheme } from '../lib/themes/registry.js';
+  import { themeState } from '../lib/settings/theme-store.svelte.js';
+  import { hasNativeInput, channelAudioPeak, dashboardBeacons, kissChannelStatus, audioMeterPercent, AUDIO_METER_TICKS } from '../lib/dashboardPresentation.js';
   import { onMount } from 'svelte';
   import { Button, Box } from '@chrissnell/chonky-ui';
   import { api } from '../lib/api.js';
@@ -6,10 +9,9 @@
   import { formatAltitude, formatSpeed } from '../lib/settings/units.js';
   import { beaconLabel } from '../lib/beaconLabel.js';
   import PageHeader from '../components/PageHeader.svelte';
-  import PacketLogViewer from '../components/PacketLogViewer.svelte';
-  import { logPrefsState } from '../lib/settings/log-prefs-store.svelte.js';
+  import DashboardPacketLog from '../components/DashboardPacketLog.svelte';
   import { channelGateStatus } from '../lib/igateDashboard.js';
-  import { kissLinkStatus, kissTransportLabel } from '../lib/kissDashboard.js';
+  import { logPrefsState } from '../lib/settings/log-prefs-store.svelte.js';
 
   let packets = $state([]);
   let status = $state(null);
@@ -17,16 +19,18 @@
   let beacons = $state([]);
   let stationCallsign = $state('');
   let audioDevices = $state([]);
+  let pollTimer = $state(null);
   let kissInterfaces = $state([]);
-  let kissStatusAvailable = $state(false);
-  let kissUpdatedAt = $state(0);
+  let kissAvailable = $state(false);
+  let statusAvailable = $state(false);
+  let statusUpdatedAt = $state(0);
   let now = $state(Date.now());
   let loadSequence = 0;
-  let kissFresh = $derived(kissStatusAvailable && now - kissUpdatedAt < 15000);
-  let statusUpdatedAt = $state(0);
-  let statusAvailable = $state(false);
-  let statusFresh = $derived(statusAvailable && !offline && now - statusUpdatedAt < 15000);
-  let pollTimer = $state(null);
+  const statusFresh = $derived(statusAvailable && !offline && now - statusUpdatedAt < 15000);
+  const signalTheme = $derived(isSignalTheme(themeState.theme));
+  const kissOnly = $derived(status?.channels?.length > 0 && status.channels.every(ch => !hasNativeInput(ch)));
+  const kissRxReady = $derived(status?.channels?.some(ch => kissChannelStatus(ch, kissInterfaces, kissAvailable).connected) ?? false);
+  const kissTxReady = $derived(status?.channels?.some(ch => kissChannelStatus(ch, kissInterfaces, kissAvailable).txReady) ?? false);
 
   let offline = $derived(!$online);
 
@@ -41,8 +45,8 @@
       status = null;
       position = null;
       packets = [];
-      kissStatusAvailable = false;
       statusAvailable = false;
+      kissAvailable = false;
     }
   });
 
@@ -56,16 +60,9 @@
   let txActive = $state({});
   let sendingBeacon = $state({});
 
-  // Group enabled beacons by channel
-  let beaconsByChannel = $derived(
-    beacons.reduce((acc, b) => {
-      if (b.enabled) {
-        if (!acc[b.channel]) acc[b.channel] = [];
-        acc[b.channel].push(b);
-      }
-      return acc;
-    }, {})
-  );
+  // Keep Internet-only beacons on the Beacons page, even if a stale channel
+  // association remains in an older configuration. Reuse the label helper.
+  const beaconsByChannel = $derived(dashboardBeacons(beacons));
 
   // Same auto-refresh / auto-scroll switches as the APRS Logs page, rendered
   // in the packet feed's own toolbar via Chonky's LogViewer toolbarToggles.
@@ -115,21 +112,16 @@
       api.get('/status'),
       api.get('/kiss'),
     ]);
-    // Never keep an old green link after a failed refresh or server loss.
     if (!$online || sequence !== loadSequence) return;
     statusAvailable = st.status === 'fulfilled' && !!st.value;
     if (statusAvailable) statusUpdatedAt = Date.now();
-    kissStatusAvailable = kiss.status === 'fulfilled' && Array.isArray(kiss.value);
-    if (kissStatusAvailable) {
-      kissInterfaces = kiss.value;
-      kissUpdatedAt = Date.now();
-      now = kissUpdatedAt;
-    }
     // Auto-refresh gates only the packet feed (its toolbar owns the toggle),
     // so the operator can freeze the log to read it while the status cards
     // and position keep updating. See the toolbarToggles wiring below.
     if (pkts.status === 'fulfilled' && logPrefsState.autoRefresh) packets = pkts.value || [];
     if (pos.status === 'fulfilled') position = pos.value;
+    kissAvailable = kiss.status === 'fulfilled' && Array.isArray(kiss.value);
+    kissInterfaces = kissAvailable ? kiss.value : [];
     if (st.status === 'fulfilled' && st.value) {
       // Track RX/TX activity changes for flash indicators
       if (st.value.channels) {
@@ -175,7 +167,7 @@
       await api.post(`/beacons/${beaconId}/send`);
       // Flash TX indicator immediately for the beacon's channel
       const bcn = beacons.find(b => b.id === beaconId);
-      if (bcn) {
+      if (bcn && bcn.send_path !== 'is_only') {
         txActive = { ...txActive, [bcn.channel]: true };
         setTimeout(() => { txActive = { ...txActive, [bcn.channel]: false }; }, 3000);
       }
@@ -221,8 +213,7 @@
 
   function peakToPercent(peak) {
     if (peak == null) return 0;
-    const clamped = Math.max(-60, Math.min(0, peak));
-    return ((clamped + 60) / 60) * 100;
+    return audioMeterPercent(peak);
   }
 
   function levelColor(dbfs) {
@@ -248,7 +239,23 @@
   // LogViewer now — nothing to wire up here beyond passing `packets` through.
 </script>
 
+{#snippet channelIndicators(ch, native)}
+  <div class="ch-indicators">
+          <span class="indicator" class:active={native && ch.dcd_state} title={!native ? 'DCD is not reported by KISS' : 'Data carrier detect'}>
+            <span class="ind-dot dcd"></span> DCD{!native ? ' —' : ''}
+          </span>
+          <span class="indicator" class:active={rxActive[ch.id]} title="Recent received-frame activity">
+            <span class="ind-dot rx"></span> RX
+          </span>
+          <span class="indicator" class:active={txActive[ch.id]} title="Recent local transmit activity; not proof of remote reception">
+            <span class="ind-dot tx"></span> TX
+          </span>
+        </div>
+{/snippet}
+
 <PageHeader title="Dashboard" subtitle="Live station overview" />
+
+<div class:signal-dashboard={signalTheme}>
 
 {#if offline}
   <div class="conn-lost" role="alert">
@@ -257,8 +264,12 @@
   </div>
 {/if}
 
-{#if !offline && status?.channels?.some(ch => !!ch.input_device_id) && audioDevices.length > 0}
+{#if !offline}
   <div class="readiness-row">
+    {#if kissOnly}
+      <div class="ready-chip" class:ok={kissRxReady}><span class="ready-dot">{kissRxReady ? '●' : '○'}</span><span>KISS {kissRxReady ? 'Connected' : kissAvailable ? 'Not connected' : 'Status unavailable'}</span></div>
+      <div class="ready-chip" class:ok={kissTxReady}><span class="ready-dot">{kissTxReady ? '●' : '○'}</span><span>KISS TX {kissTxReady ? 'Ready' : 'Not ready'}</span></div>
+    {:else}
     <div class="ready-chip" class:ok={hasInput}>
       <span class="ready-dot">{hasInput ? '\u25CF' : '\u25CB'}</span>
       <span>RX {hasInput ? 'Ready' : 'No Input'}</span>
@@ -267,6 +278,7 @@
       <span class="ready-dot">{hasOutput ? '\u25CF' : '\u25CB'}</span>
       <span>TX Audio {hasOutput ? 'Ready' : 'No Output'}</span>
     </div>
+    {/if}
   </div>
 {/if}
 
@@ -275,77 +287,78 @@
   {#if status?.channels?.length}
     {#each status.channels as ch}
       {@const channelBeacons = beaconsByChannel[ch.id] || []}
-      {@const hasAudio = !!ch.input_device_id}
-      {@const channelKiss = kissInterfaces.filter(iface => iface.mode === 'tnc' && iface.channel === ch.id)}
       {@const gates = channelGateStatus(ch, status?.igate, statusFresh)}
-      {@const audioPeak = ch.device_peak_dbfs ?? ch.audio_peak}
-      <div class="ch-card">
+      {@const native = hasNativeInput(ch)}
+      {@const audioPeak = channelAudioPeak(ch)}
+      {@const kissStatus = kissChannelStatus(ch, kissInterfaces, kissAvailable)}
+      <div class="ch-card" class:many-beacons={channelBeacons.length > 1} class:kiss-only={!native}>
         <div class="ch-header">
-          <span class="ch-title">CH{ch.id}: {ch.name}</span>
-          <span class="ch-modem">{hasAudio ? `${ch.modem_type.toUpperCase()} ${ch.bit_rate} bd` : 'KISS · TNC'}</span>
+          {#if signalTheme}
+            <div class="ch-heading-row">
+              <span class="ch-title">CH{ch.id}: {ch.name}</span>
+              {@render channelIndicators(ch, native)}
+            </div>
+          {:else}
+            <span class="ch-title">CH{ch.id}: {ch.name}</span>
+          {/if}
+          <span class="ch-modem">{#if !native}{kissStatus.label}{:else}{ch.modem_type.toUpperCase()} {ch.bit_rate} bd{/if}</span>
         </div>
 
-        {#if !hasAudio}
-          <div class="kiss-links" aria-label="KISS connection status" aria-live="polite">
-            {#each channelKiss as iface (iface.id)}
-              {@const link = kissLinkStatus(iface, kissFresh)}
-              <div class="kiss-link" title={kissFresh ? (iface.last_error || '') : ''}>
-                <span class="kiss-state {link.tone}"><span class="kiss-dot"></span>{link.label}</span>
-                <span class="kiss-transport">KISS · {kissTransportLabel(iface.type)}{channelKiss.length > 1 ? ` · #${iface.id}` : ''}</span>
+        {#if !signalTheme}{@render channelIndicators(ch, native)}{/if}
+
+        <div class="ch-audio">
+          {#if !native}
+            <span class="kiss-audio-note">External KISS TNC · audio level unavailable</span>
+          {:else if audioPeak === null}
+            <span class="kiss-audio-note">Audio level unavailable</span>
+          {:else}
+            {#if signalTheme}
+              <span class="audio-caption">RX Audio</span>
+              <span class="level-value">{formatPeak(audioPeak)}</span>
+              <div class="audio-meter-stage">
+                <div class="level-bar" role="meter" aria-label="Receive audio level" aria-valuemin={-60} aria-valuemax={0} aria-valuenow={Math.max(-60, Math.min(0, audioPeak))} aria-valuetext={formatPeak(audioPeak)}>
+                  <div class="level-fill" style="width: {peakToPercent(audioPeak)}%; background: {levelColor(audioPeak)}"></div>
+                </div>
+                <div class="audio-scale" aria-hidden="true">
+                  {#each AUDIO_METER_TICKS as value}
+                    <span style:left={`${audioMeterPercent(value)}%`}>{value}</span>
+                  {/each}
+                </div>
               </div>
             {:else}
-              <span class="kiss-state unknown"><span class="kiss-dot"></span>{kissFresh ? 'No TNC configured' : 'Status unavailable'}</span>
-            {/each}
-          </div>
-        {/if}
-
-        <div class="ch-indicators">
-          {#if hasAudio}
-          <span class="indicator" class:active={ch.dcd_state}>
-            <span class="ind-dot dcd"></span> DCD
-          </span>
+              <div class="level-bar">
+                <div class="level-fill" style="width: {peakToPercent(audioPeak)}%; background: {levelColor(audioPeak)}"></div>
+              </div>
+              <span class="level-value">{formatPeak(audioPeak)}</span>
+            {/if}
           {/if}
-          <span class="indicator" class:active={rxActive[ch.id]}>
-            <span class="ind-dot rx"></span> RX
-          </span>
-          <span class="indicator" class:active={txActive[ch.id]}>
-            <span class="ind-dot tx"></span> TX
-          </span>
         </div>
-
-        {#if hasAudio}
-        <div class="ch-audio">
-          <div class="level-bar">
-            <div class="level-fill" style="width: {peakToPercent(audioPeak)}%; background: {levelColor(audioPeak)}"></div>
-          </div>
-          <span class="level-value">{formatPeak(audioPeak)}</span>
-        </div>
-        {/if}
 
         <div class="ch-stats">
-          <span>RX: <strong class="stat-rx">{ch.rx_frames || 0}</strong></span>
-          <span>TX: <strong class="stat-tx">{ch.tx_frames || 0}</strong></span>
-          {#if hasAudio}<span title="Frames received but rejected by FCS/CRC check. High values indicate marginal signal or interference.">Bad FCS: <strong class:stat-errors={ch.rx_bad_fcs > 0}>{ch.rx_bad_fcs || 0}</strong></span>{/if}
+          <span>RX: <strong>{ch.rx_frames || 0}</strong></span>
+          <span>TX: <strong>{ch.tx_frames || 0}</strong></span>
+          <span title={!native ? 'Bad-FCS counts are not reported by the KISS TNC' : 'Frames received but rejected by FCS/CRC check. High values indicate marginal signal or interference.'}>Bad FCS: <strong>{!native ? '—' : ch.rx_bad_fcs || 0}</strong></span>
         </div>
 
         <div class="channel-gates" aria-label="Channel iGate status" aria-live="polite">
           {#each gates as gate}
             <div class="channel-gate" title={gate.detail}>
               <span>{gate.direction}</span>
-              <span class="gate-state {gate.tone}"><span class="kiss-dot"></span>{gate.label}</span>
+              <span class="gate-state {gate.tone}">{gate.label}</span>
             </div>
           {/each}
         </div>
 
         {#if channelBeacons.length > 0}
-          <div class="ch-beacons">
+          <div class="ch-beacons" aria-label={`Beacons for ${ch.name}`}>
             {#each channelBeacons as bcn}
               <Button
                 variant="primary"
                 onclick={() => sendBeaconNow(bcn.id)}
                 disabled={sendingBeacon[bcn.id]}
+                title={`Beacon Now: ${beaconLabel(bcn, stationCallsign)}`}
               >
-                {#if sendingBeacon[bcn.id]}Sent!{:else}Beacon Now: <span class="beacon-callsign">{beaconLabel(bcn, stationCallsign)}</span>{/if}
+                {sendingBeacon[bcn.id] ? 'Sent!' : `Beacon Now: ${beaconLabel(bcn, stationCallsign)}`}
               </Button>
             {/each}
           </div>
@@ -397,9 +410,8 @@
   {#if packets.length === 0}
     <Box><div class="empty">Waiting for packets...</div></Box>
   {:else}
-    <PacketLogViewer
+    <DashboardPacketLog
       {packets}
-      height="400px"
       live={logPrefsState.autoRefresh}
       autoscroll={logPrefsState.autoScroll}
       {toolbarToggles}
@@ -411,18 +423,57 @@
   {/if}
 </div>
 
+</div>
+
 <style>
-  .ch-card .ch-title { color: var(--channel-title, var(--color-text)); }
-  .ch-card .ch-modem, .ch-card .kiss-transport { color: var(--channel-transport, var(--color-text-dim)); }
-  .ch-card .ch-stats .stat-rx { color: var(--channel-rx, var(--color-text)); }
-  .ch-card .ch-stats .stat-tx { color: var(--channel-tx, var(--color-text)); }
-  .ch-card .ch-stats .stat-errors { color: var(--channel-warning, var(--color-warning)); }
   .channel-gates { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--color-border); padding-top: 10px; font-size: var(--text-xs); }
   .channel-gate { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 14px; }
-  .gate-state { display: inline-flex; align-items: center; gap: 7px; color: var(--color-text-muted); }
-  .gate-state.active, .ch-card .kiss-state.connected { color: var(--channel-success, var(--color-success)); }
-  .gate-state.pending { color: var(--channel-warning, var(--color-warning)); }
-  .gate-state.simulation { color: var(--channel-transport, var(--color-info)); }
+  .gate-state { color: var(--color-text-muted); }
+  .gate-state.active { color: var(--color-success); }
+  .gate-state.pending { color: var(--color-warning); }
+  .gate-state.simulation { color: var(--color-info); }
+
+  .signal-dashboard .channel-grid { grid-template-columns: 1fr; container-type: inline-size; }
+  .signal-dashboard .ch-card { background: var(--color-surface); gap: 12px; min-width: 0; }
+  .signal-dashboard .ch-header { flex-wrap: wrap; gap: 6px 16px; min-width: 0; }
+  .signal-dashboard .ch-title { overflow-wrap: anywhere; }
+  .signal-dashboard .ch-indicators { flex-wrap: wrap; gap: 12px; }
+  .signal-dashboard .indicator { color: var(--color-text-muted); }
+  .signal-dashboard .ind-dot { background: var(--color-border); border: 1px solid var(--color-text-dim); flex-shrink: 0; }
+  .signal-dashboard .indicator.active .ind-dot { box-shadow: none; border-color: transparent; }
+  .signal-dashboard .indicator.active .ind-dot.tx { background: var(--color-danger); }
+  .signal-dashboard .ch-heading-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+  .signal-dashboard .ch-heading-row .ch-indicators { flex-shrink: 0; }
+  .signal-dashboard .ch-audio { display: grid; grid-template-columns: max-content max-content minmax(0, 480px); align-items: start; min-width: 0; max-width: 660px; gap: 8px; }
+  .signal-dashboard .audio-caption, .signal-dashboard .level-value { line-height: 12px; }
+  .signal-dashboard .level-value { color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+  .signal-dashboard .audio-meter-stage { width: clamp(180px, 32cqw, 480px); max-width: 100%; min-width: 0; }
+  .signal-dashboard .level-bar { width: 100%; height: 10px; box-sizing: border-box; border: 1px solid var(--signal-meter-border); background: var(--signal-meter-track); }
+  .signal-dashboard .audio-scale { position: relative; height: 14px; margin-top: 3px; font: 10px var(--font-mono); color: var(--color-text-muted); }
+  .signal-dashboard .audio-scale span { position: absolute; transform: translateX(-50%); }
+  .signal-dashboard .audio-scale span::before { content: ''; display: block; height: 3px; border-left: 1px solid var(--signal-meter-border); margin-bottom: 1px; }
+  .signal-dashboard .audio-scale span:first-child { transform: none; }
+  .signal-dashboard .audio-scale span:last-child { transform: translateX(-100%); }
+  .signal-dashboard .kiss-audio-note { grid-column: 1 / -1; }
+  @container (max-width: 600px) {
+    .signal-dashboard .ch-audio { grid-template-columns: 1fr auto; max-width: none; }
+    .signal-dashboard .audio-meter-stage { grid-column: 1 / -1; width: min(100%, 480px); }
+  }
+  .audio-caption, .kiss-audio-note { font-size: .8rem; color: var(--color-text-muted); }
+  .signal-dashboard .ch-stats { flex-wrap: wrap; gap: 6px 20px; }
+  .signal-dashboard .ch-beacons { min-width: 0; align-items: stretch; }
+  .signal-dashboard .ch-beacons :global(button) { max-width: 100%; white-space: normal; overflow-wrap: anywhere; font-family: var(--font-ui); }
+  .signal-dashboard .stat-card { background: var(--color-surface); border-radius: var(--radius); }
+  .signal-dashboard .stat-value { font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+  .signal-dashboard .stat-label { font-size: .8rem; letter-spacing: 0; }
+  @container (min-width: 920px) {
+    .signal-dashboard .ch-card { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(260px, 1.4fr) fit-content(16rem); align-items: center; }
+    .signal-dashboard .ch-header { grid-column: 1; grid-row: 1; flex-direction: column; align-items: flex-start; }
+    .signal-dashboard .ch-audio { grid-column: 2; grid-row: 1; }
+    .signal-dashboard .ch-stats { grid-column: 1 / -1; grid-row: 2; }
+    .signal-dashboard .ch-beacons { grid-column: 3; grid-row: 1; justify-content: flex-end; }
+    .signal-dashboard .ch-card.many-beacons .ch-beacons { grid-column: 1 / -1; grid-row: 3; justify-content: flex-start; }
+  }
 
   /* ── lost-connection banner ───────────────────── */
   .conn-lost {
@@ -451,7 +502,7 @@
   .readiness-row {
     display: flex;
     gap: 10px;
-    margin-bottom: 12px;
+    margin-bottom: 16px;
     flex-wrap: wrap;
   }
   .ready-chip {
@@ -476,24 +527,22 @@
   .channel-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 12px;
-    margin-bottom: 12px;
+    gap: 16px;
+    margin-bottom: 16px;
   }
   .ch-card {
     border: 1px solid var(--color-border);
     border-radius: var(--radius);
     background: var(--color-bg);
-    padding: 12px;
+    padding: 16px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 12px;
   }
   .ch-header {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    flex-wrap: wrap;
-    gap: 4px;
   }
   .ch-title {
     font-size: 15px;
@@ -505,15 +554,6 @@
     color: var(--color-text-dim);
     letter-spacing: 0.03em;
   }
-
-  .kiss-links { display: flex; flex-direction: column; gap: 4px; }
-  .kiss-link { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
-  .kiss-state { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--color-text-muted); }
-  .kiss-dot { width: 10px; height: 10px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
-  .kiss-state.connected { color: var(--color-success, #3fb950); }
-  .kiss-state.pending { color: var(--color-warning, #d29922); }
-  .kiss-state.disconnected { color: var(--color-danger, #f85149); }
-  .kiss-transport { color: var(--color-text-dim); font-size: var(--text-xs); }
 
   /* ── DCD / RX / TX indicators ─────────────────── */
   .ch-indicators {
@@ -601,14 +641,14 @@
   .stats-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 10px;
-    margin-bottom: 12px;
+    gap: 12px;
+    margin-bottom: 16px;
   }
   .stat-card {
     border: 1px solid var(--color-border);
     border-radius: var(--radius);
     background: var(--color-bg);
-    padding: 10px;
+    padding: 16px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -641,7 +681,7 @@
 
   /* ── packet feed wrapper ───────────────────────── */
   .feed-section {
-    margin-top: 12px;
+    margin-top: 16px;
   }
   .empty {
     color: var(--color-text-dim);

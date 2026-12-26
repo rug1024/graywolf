@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { THEMES, DEFAULT_THEME_ID, isValidTheme } from './registry.js';
+import { THEMES, DEFAULT_THEME_ID, isValidTheme, resolveTheme } from './registry.js';
 import manifest from '../../../themes/themes.json' with { type: 'json' };
 
 describe('theme registry', () => {
@@ -34,5 +34,22 @@ describe('theme registry', () => {
     assert.equal(isValidTheme(123), false);
     assert.equal(isValidTheme('Graywolf'), false); // case-sensitive
     assert.equal(isValidTheme('unicorn'), false);
+  });
+});
+
+describe('parked private theme preferences', () => {
+  it('loads the replacement palette for existing private preferences', () => {
+    assert.equal(resolveTheme('signal'), 'signal-light');
+    assert.equal(resolveTheme('signal-night'), 'signal-dark');
+    assert.equal(resolveTheme('neon-signal'), 'signal-dark');
+    for (const id of ['signal', 'signal-night', 'neon-signal']) {
+      assert.equal(isValidTheme(id), false);
+      assert.ok(!THEMES.some(theme => theme.id === id));
+    }
+  });
+  it('preserves shipped IDs and falls back on unknown preferences', () => {
+    for (const theme of THEMES) assert.equal(resolveTheme(theme.id), theme.id);
+    for (const id of [null, undefined, '', 'unicorn', '__proto__', 'constructor'])
+      assert.equal(resolveTheme(id), DEFAULT_THEME_ID);
   });
 });

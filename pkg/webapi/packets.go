@@ -65,6 +65,7 @@ func RegisterPackets(srv *Server, mux *http.ServeMux, log *packetlog.Log, posCac
 // @Param    direction query string false "Filter by direction (RX|TX|IS)"
 // @Param    channel   query int    false "Filter by channel number"
 // @Param    limit     query int    false "Cap result count (non-negative)"
+// @Param    q         query string false "Case-insensitive callsign, destination or display search, applied before limit"
 // @Success  200 {array}  webapi.packetDTO
 // @Failure  400 {object} webtypes.ErrorResponse
 // @Security CookieAuth
@@ -77,6 +78,7 @@ func listPackets(srv *Server, log *packetlog.Log, posCache gps.PositionCache) ht
 			Type:      q.Get("type"),
 			Direction: packetlog.Direction(q.Get("direction")),
 			Channel:   -1,
+			Search:    q.Get("q"),
 		}
 		if s := q.Get("since"); s != "" {
 			t, err := time.Parse(time.RFC3339, s)

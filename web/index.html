@@ -11,6 +11,7 @@
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <title>graywolf</title>
     <link rel="stylesheet" href="/fonts/saucecodepro-nerd/saucecodepro-nerd-font.css" />
+    <link rel="stylesheet" href="/fonts/inconsolata/inconsolata.css" />
     <script>
       // Apply the stored theme before any CSS paints so the first
       // frame is rendered with the right palette. The regex matches
@@ -20,6 +21,8 @@
       (function () {
         try {
           var stored = localStorage.getItem('theme');
+          var replacements = { signal: 'signal-light', 'signal-night': 'signal-dark', 'neon-signal': 'signal-dark' };
+          if (Object.prototype.hasOwnProperty.call(replacements, stored)) stored = replacements[stored];
           var ok = typeof stored === 'string' && /^[a-z0-9][a-z0-9-]{0,63}$/.test(stored);
           document.documentElement.setAttribute('data-theme', ok ? stored : 'graywolf');
         } catch (e) {

@@ -51,6 +51,12 @@ export function mountStationsLayer(map, getStations, {
     const label = document.createElement('div');
     label.className = 'gw-station-label';
     label.textContent = s.callsign;
+    const networkBadge = document.createElement('span');
+    networkBadge.className = 'gw-network-badge';
+    networkBadge.textContent = 'MC';
+    networkBadge.title = 'MeshCom';
+    networkBadge.hidden = !s.network_names?.includes('MeshCom');
+    label.appendChild(networkBadge);
     aside.appendChild(label);
 
     const temp = document.createElement('div');
@@ -110,6 +116,9 @@ export function mountStationsLayer(map, getStations, {
       } else {
         entry.marker.setLngLat([pos.lon, pos.lat]);
       }
+      const current = markers.get(callsign);
+      const badge = current?.marker.getElement().querySelector('.gw-network-badge');
+      if (badge) badge.hidden = !s.network_names?.includes('MeshCom');
     }
 
     // Drop markers whose callsign disappeared (timerange prune, bbox change).

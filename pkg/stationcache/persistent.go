@@ -12,7 +12,7 @@ import (
 type PersistentCache struct {
 	mu     sync.RWMutex
 	mem    *MemCache
-	hdb    HistoryStore // nil when disabled
+	hdb    HistoryStore  // nil when disabled
 	done   chan struct{} // signals prune goroutine; nil when disabled
 	logger *slog.Logger
 }
@@ -44,7 +44,7 @@ func (p *PersistentCache) Update(entries []CacheEntry) {
 	p.mu.RUnlock()
 
 	if hdb != nil {
-		if err := hdb.WriteEntries(entries); err != nil {
+		if err := hdb.WriteEntries(ReceptionHistoryEntries(entries)); err != nil {
 			p.logger.Warn("history write failed", "err", err)
 		}
 	}

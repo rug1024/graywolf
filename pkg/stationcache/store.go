@@ -40,21 +40,25 @@ type HistoryStore interface {
 // stations only — static stations that beacon the same coordinates
 // repeatedly don't accumulate trail points.
 type Station struct {
-	Key       string     // "stn:W1ABC-9" or "obj:SHELTER1"
-	Callsign  string     // display name (callsign or object/item name)
-	IsObject  bool       // true for APRS objects/items
-	Source    string     // originating station callsign for objects/items; empty for regular stations
-	Positions []Position // newest first; cap at MaxTrailLen. Static stations have len 1.
-	Symbol    [2]byte    // [table, code]
-	Via       string     // "rf" or "is"
-	Path      []string   // digi path from AX.25 header
-	Hops      int        // count of H-bit digi addresses
-	Direction string     // "RX", "TX", "IS"
-	Gated     bool       // Internet-to-RF gated (inner of a third-party packet)
-	Channel   uint32
-	Comment   string
-	Weather   *Weather // nil if not a weather station
-	LastHeard time.Time
+	// Receptions retain independent position/weather histories per RF channel
+	// or Internet ingress. Only QueryBBox snapshots populate this field.
+	Receptions []Station
+	Key        string     // "stn:W1ABC-9" or "obj:SHELTER1"
+	Callsign   string     // display name (callsign or object/item name)
+	ToCall     string     // APRS software/device identifier from the sender
+	IsObject   bool       // true for APRS objects/items
+	Source     string     // originating station callsign for objects/items; empty for regular stations
+	Positions  []Position // newest first; cap at MaxTrailLen. Static stations have len 1.
+	Symbol     [2]byte    // [table, code]
+	Via        string     // "rf" or "is"
+	Path       []string   // digi path from AX.25 header
+	Hops       int        // count of H-bit digi addresses
+	Direction  string     // "RX", "TX", "IS"
+	Gated      bool       // Internet-to-RF gated (inner of a third-party packet)
+	Channel    uint32
+	Comment    string
+	Weather    *Weather // nil if not a weather station
+	LastHeard  time.Time
 	// LastDirectHeard is the timestamp of the most recent reception heard
 	// directly on RF (RX, zero digi hops). Set only by direct receptions and
 	// never advanced by digipeated/gated/IS copies, so the Live Map "Direct
@@ -89,24 +93,24 @@ type Position struct {
 const MaxTrailLen = 200
 
 type Weather struct {
-	Temp       float64
-	HasTemp    bool
-	WindSpeed  float64
-	HasWindSpeed bool
-	WindDir    int
-	HasWindDir bool
-	WindGust   float64
-	HasWindGust bool
-	Humidity   int
-	HasHumidity bool
-	Pressure   float64
-	HasPressure bool
-	Rain1h     float64
-	HasRain1h  bool
-	Rain24h    float64
-	HasRain24h bool
-	Snow24h    float64
-	HasSnow24h bool
-	Luminosity int
+	Temp          float64
+	HasTemp       bool
+	WindSpeed     float64
+	HasWindSpeed  bool
+	WindDir       int
+	HasWindDir    bool
+	WindGust      float64
+	HasWindGust   bool
+	Humidity      int
+	HasHumidity   bool
+	Pressure      float64
+	HasPressure   bool
+	Rain1h        float64
+	HasRain1h     bool
+	Rain24h       float64
+	HasRain24h    bool
+	Snow24h       float64
+	HasSnow24h    bool
+	Luminosity    int
 	HasLuminosity bool
 }

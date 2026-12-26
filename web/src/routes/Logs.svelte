@@ -8,6 +8,7 @@
   import { parseDisplay } from '../lib/packetColumns.js';
   import { start as startChannelsStore, getChannel } from '../lib/stores/channels.svelte.js';
   import { logPrefsState } from '../lib/settings/log-prefs-store.svelte.js';
+  import { packetLogQuery, createPacketLogLoader } from '../lib/packet-log-query.js';
 
   // Resolve a packet's channel id to its operator-given name for the
   // CSV export; fall back to the raw id when the channel list hasn't
@@ -26,6 +27,14 @@
   let dirFilter = $state('all');
   let limit = $state('100');
   let loading = $state(true);
+
+  const packetLoader = createPacketLogLoader({
+    getQuery: () => packetLogQuery(filter, dirFilter, limit),
+    fetchPackets: query => api.get(query),
+    onPackets: rows => { packets = rows; },
+    onSettled: () => { loading = false; },
+  });
+  const loadPackets = () => packetLoader.load();
 
   let offline = $derived(!$online);
 
@@ -61,7 +70,18 @@
     // Idempotent — keeps the shared channel list fresh so the CSV
     // export can map channel ids to names.
     startChannelsStore();
-    loadPackets();
+    return () => packetLoader.dispose();
+  });
+
+  // Query changes trigger a debounced fetch even when auto-refresh is off.
+  // Do not search only the last 100 globally fetched packets: RF entries can
+  // be much older than the newest APRS-IS traffic and still be in the buffer.
+  $effect(() => {
+    packetLogQuery(filter, dirFilter, limit);
+    packets = [];
+    loading = true;
+    const timer = setTimeout(loadPackets, 200);
+    return () => clearTimeout(timer);
   });
 
   // Poll for new packets only while auto-refresh is enabled. Turning the
@@ -73,17 +93,6 @@
     const timer = setInterval(loadPackets, 2000);
     return () => clearInterval(timer);
   });
-
-  async function loadPackets() {
-    try {
-      packets = await api.get(`/packets?limit=${limit}`) || [];
-    } catch (_) {
-      // On a lost connection api.get throws; the `offline` state (driven by
-      // the connection store) renders the error indicator, and the $effect
-      // above clears any stale packets.
-    }
-    loading = false;
-  }
 
   // Auto-refresh / auto-scroll switches live in the log viewer's own toolbar
   // (Chonky's LogViewer toolbarToggles), so the controls sit in the table
@@ -115,26 +124,8 @@
     },
   ]);
 
-  let filtered = $derived.by(() => {
-    let list = packets;
-    if (dirFilter !== 'all') {
-      const want = dirFilter.toUpperCase();
-      list = list.filter((p) => (p.direction || '').toUpperCase() === want);
-    }
-    if (filter.trim()) {
-      const q = filter.toLowerCase();
-      list = list.filter((p) => {
-        const { src, dst } = parseDisplay(p);
-        return src.toLowerCase().includes(q) ||
-          dst.toLowerCase().includes(q) ||
-          (p.display || '').toLowerCase().includes(q);
-      });
-    }
-    return list;
-  });
-
   function exportCsv() {
-    const rows = filtered.map((p) => {
+    const rows = packets.map((p) => {
       const { src, dst } = parseDisplay(p);
       return [p.timestamp, p.direction, channelName(p), src, dst, p.display || '']
         .map(csvCell).join(',');
@@ -158,7 +149,7 @@
   <Button onclick={exportCsv}>Export CSV</Button>
 </PageHeader>
 
-<div class="log-filters"><Box>
+<Box>
   <div class="filter-bar">
     <div class="filter-input">
       <Input bind:value={filter} placeholder="Search callsign, destination, raw..." />
@@ -175,18 +166,18 @@
       ]} />
     </div>
   </div>
-</Box></div>
+</Box>
 
-<div style="margin-top: 8px;">
+<div style="margin-top: 12px;">
   {#if offline}
     <Box><div class="empty">No log entries — connection to the Graywolf server lost.</div></Box>
   {:else if loading}
     <Box><div class="empty">Loading...</div></Box>
-  {:else if filtered.length === 0}
-    <Box><div class="empty">No packets match filter</div></Box>
+  {:else if packets.length === 0}
+    <Box><div class="empty">No matching packets in the retained log</div></Box>
   {:else}
     <PacketLogViewer
-      packets={filtered}
+      {packets}
       height="600px"
       live={logPrefsState.autoRefresh}
       autoscroll={logPrefsState.autoScroll}
@@ -197,12 +188,11 @@
       mobileBreakpoint="768px"
       inspectable
     />
-    <div class="log-foot">Showing {filtered.length} of {packets.length} packets</div>
+    <div class="log-foot">Showing {packets.length} matching packets (max {limit})</div>
   {/if}
 </div>
 
 <style>
-  .log-filters :global(.box-body) { padding: 10px 12px; }
   .conn-status {
     display: inline-flex;
     align-items: center;

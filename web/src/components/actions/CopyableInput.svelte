@@ -117,7 +117,7 @@
     min-width: 0;
   }
   .row :global(input.mono) {
-    font-family: var(--font-sans);
+    font-family: 'SauceCodePro Nerd Font', ui-monospace, monospace;
     letter-spacing: 0.04em;
   }
   .sr-only {

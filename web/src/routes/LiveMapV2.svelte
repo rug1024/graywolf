@@ -47,6 +47,7 @@
   import { clockOffset, formatOffsetMagnitude } from '../lib/map/clock-offset.svelte.js';
   import { directHeardWithin } from '../lib/map/direct-rx-core.js';
   import { isRfOnly } from '../lib/map/rf-only-core.js';
+  import { NETWORKS, STATION_FILTERS, OTHER_SOURCE_FILTERS, NETWORK_ASSIGNMENTS_KEY, parseNetworkAssignments, projectReceptionNetworks } from '../lib/map/reception-networks.js';
   import { toasts } from '../lib/stores.js';
   import { online } from '../lib/stores/connection.js';
   import MapPinPlus from 'lucide-svelte/icons/map-pin-plus';
@@ -393,6 +394,38 @@
   // Points survives navigating away and back. The load/merge logic lives in
   // layer-toggles-core.js (pure, unit-tested); here we only read/write storage.
   let layerToggles = $state(parseLayerToggles(localStorage.getItem(LAYER_TOGGLES_KEY)));
+  function readNetworkAssignments() {
+    try { return parseNetworkAssignments(localStorage.getItem(NETWORK_ASSIGNMENTS_KEY)); }
+    catch { return {}; }
+  }
+  let networkAssignments = $state(readNetworkAssignments());
+  let receptionChannels = $state([]);
+  let channelLoadFailed = $state(false);
+  let networkProjection = $derived.by(() => {
+    tickNow;
+    return projectReceptionNetworks(dataStore.stations, networkAssignments, layerToggles,
+      clockOffset.serverNow() - timerangeSec * 1000);
+  });
+  function setNetworkEnabled(key, value) {
+    layerToggles[key] = value;
+    closePopup();
+    hoverPathLayer?.clear();
+  }
+  function assignNetwork(channel, value) {
+    networkAssignments = parseNetworkAssignments({ ...networkAssignments, [channel]: value });
+    try { localStorage.setItem(NETWORK_ASSIGNMENTS_KEY, JSON.stringify(networkAssignments)); } catch {}
+    closePopup();
+    hoverPathLayer?.clear();
+  }
+  onMount(() => {
+    let destroyed = false;
+    fetch('/api/channels', { credentials: 'same-origin' })
+      .then(res => { if (!res.ok) throw Error(res.status); return res.json(); })
+      .then(channels => { if (!destroyed) receptionChannels = Array.isArray(channels) ? channels : []; })
+      .catch(() => { if (!destroyed) channelLoadFailed = true; });
+    return () => { destroyed = true; };
+  });
+
 
   // Add-fixed-point dialog state. Opened from the context menu with the
   // clicked coordinates; onConfirm drops the point into the store.
@@ -523,7 +556,7 @@
     closePopup();
 
     const html = renderStationPopupHTML(station, {
-      hasStation: (callsign) => dataStore.stations.has(callsign),
+      hasStation: (callsign) => networkProjection.stations.has(callsign),
     });
 
     activePopup = new maplibregl.Popup({
@@ -554,7 +587,7 @@
         ev.preventDefault();
         const callsign = link.dataset.callsign;
         if (!callsign) return;
-        const target = dataStore.stations.get(callsign);
+        const target = networkProjection.stations.get(callsign);
         if (!target) return;
         const tpos = target.positions && target.positions[0];
         if (!tpos) return;
@@ -619,7 +652,7 @@
   }
 
   function focusStation(callsign) {
-    const target = dataStore.stations.get(callsign);
+    const target = networkProjection.stations.get(callsign);
     if (!target) return;
     const tpos = target.positions && target.positions[0];
     if (!tpos) return;
@@ -682,8 +715,8 @@
     }
     // Trails first so the line sits beneath the (DOM) station markers
     // and below the weather labels in symbol-layer order.
-    trailsLayer = mountTrailsLayer(map, () => dataStore.stations, {
-      hasStation: (callsign) => dataStore.stations.has(callsign),
+    trailsLayer = mountTrailsLayer(map, () => networkProjection.trails, {
+      hasStation: (callsign) => networkProjection.stations.has(callsign),
       focusStation,
       // hoverPathLayer is assigned just below; the callbacks fire on
       // user hover events, long after this synchronous mount block, so
@@ -700,17 +733,17 @@
     // getTempSlot reaches into the station marker (assigned below) so the
     // temperature chip renders right under the callsign, not as its own
     // floating marker.
-    weatherLayer = mountWeatherLayer(map, () => dataStore.stations, {
+    weatherLayer = mountWeatherLayer(map, () => networkProjection.stations, {
       getTempSlot: (callsign) => stationsLayer?.getTempSlot(callsign),
     });
     // Wind barbs mount before the station markers so the (DOM) station
     // icons stack above the barb staffs that radiate out from them.
-    windBarbsLayer = mountWindBarbsLayer(map, () => dataStore.stations);
+    windBarbsLayer = mountWindBarbsLayer(map, () => networkProjection.stations);
     hoverPathLayer = mountHoverPathLayer(map, () => {
       const my = dataStore.myPosition;
       return my ? { lat: my.lat, lon: my.lon } : null;
     });
-    stationsLayer = mountStationsLayer(map, () => dataStore.stations, {
+    stationsLayer = mountStationsLayer(map, () => networkProjection.stations, {
       onMarkerEnter: (s) => {
         // Don't override an open popup with a hover.
         if (activePopup) return;
@@ -742,7 +775,7 @@
         if (activePopup) return;
         const my = dataStore.myPosition;
         if (!my?.callsign) return;
-        const myStation = dataStore.stations.get(my.callsign);
+        const myStation = networkProjection.stations.get(my.callsign);
         if (myStation) hoverPathLayer?.show(myStation);
       },
       onMarkerLeave: () => {
@@ -925,7 +958,7 @@
   // radarLayer.refresh() is idempotent here -- it only re-adds the overlay's
   // sources/layers if a basemap style swap dropped them.
   $effect(() => {
-    const _size = dataStore.stations.size;
+    const _size = networkProjection.stations.size;
     const _isMetric = unitsState.isMetric;
     const _myPos = dataStore.myPosition; // track
     const _tick = tickNow; // 1s clock drives time-based layer refresh
@@ -1166,14 +1199,14 @@
     const t = dataStore.lastFetchAt;
     if (!pendingFocus?.callsign || !mapRef || !t || focusPopupDone) return;
     focusPopupDone = true;
-    const target = dataStore.stations.get(pendingFocus.callsign);
+    const target = networkProjection.stations.get(pendingFocus.callsign);
     if (target) openStationPopup(mapRef, target);
   });
 
   function fitToStations() {
     if (!mapRef) return false;
     const coords = [];
-    for (const s of dataStore.stations.values()) {
+    for (const s of networkProjection.stations.values()) {
       const p = s.positions && s.positions[0];
       if (p && Number.isFinite(p.lat) && Number.isFinite(p.lon)) {
         coords.push([p.lon, p.lat]);
@@ -1191,17 +1224,17 @@
   }
 
   // ---- Status bar derivations ----
-  let stationCount = $derived(dataStore.stations.size);
+  let stationCount = $derived(networkProjection.stations.size);
   let rfStationCount = $derived.by(() => {
     let n = 0;
-    for (const s of dataStore.stations.values()) {
+    for (const s of networkProjection.stations.values()) {
       if (isDirectRx(s)) n++;
     }
     return n;
   });
   let rfOnlyStationCount = $derived.by(() => {
     let n = 0;
-    for (const s of dataStore.stations.values()) {
+    for (const s of networkProjection.stations.values()) {
       if (isRfOnly(s)) n++;
     }
     return n;
@@ -1318,6 +1351,49 @@
   {/key}
 
   {#snippet panelBody()}
+    <section class="layer-section">
+      <h3 class="layer-section-title">Empfangsnetze</h3>
+      <div class="layer-toggles">
+        {#each STATION_FILTERS as network}
+          <label class="toggle-row" title={network.hint}>
+            <input type="checkbox" checked={layerToggles[network.key]}
+              onchange={(e) => setNetworkEnabled(network.key, e.currentTarget.checked)} />
+            <span>{network.label}</span>
+          </label>
+        {/each}
+      </div>
+      <div class="additional-sources">
+        <h3 class="layer-section-title">Weitere Quellen</h3>
+        <div class="layer-toggles">
+          {#each OTHER_SOURCE_FILTERS as source}
+            <label class="toggle-row">
+              <input type="checkbox" checked={layerToggles[source.key]}
+                onchange={(e) => setNetworkEnabled(source.key, e.currentTarget.checked)} />
+              <span>{source.label}</span>
+            </label>
+          {/each}
+        </div>
+      </div>
+      <details class="network-assignment">
+        <summary>Kanalzuordnung</summary>
+        <p>Ordne jeden Empfangskanal einem Netz zu. Die Auswahl wird in diesem Browser gespeichert.</p>
+        {#each receptionChannels as channel}
+          <label class="network-channel">
+            <span>{channel.name || `Ch ${channel.id}`}</span>
+            <select aria-label={`Empfangsnetz für ${channel.name || channel.id}`}
+              value={networkAssignments[channel.id] || ''}
+              onchange={(e) => assignNetwork(channel.id, e.currentTarget.value)}>
+              <option value="">Nicht zugeordnet</option>
+              {#each NETWORKS as network}
+                <option value={network.id}>{network.label}</option>
+              {/each}
+            </select>
+          </label>
+        {/each}
+        {#if channelLoadFailed}<p>Kanäle konnten nicht geladen werden. Bitte die Seite neu laden.</p>{/if}
+        <p>Die Auswahl wird kombiniert. „LoRa iGates“ erkennt den Stationstyp unabhängig vom Empfangsweg. Für nur iGates alle anderen Netz- und Quellenhaken ausschalten.</p>
+      </details>
+    </section>
     <!-- APRS: station/trail/position layers + the time-range filter. -->
     <section class="layer-section">
       <h3 class="layer-section-title">APRS</h3>
@@ -1661,6 +1737,10 @@
     top: 12px;
     left: 12px;
     width: 200px;
+    max-height: calc(100% - 24px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
     background: var(--map-overlay-bg);
     -webkit-backdrop-filter: blur(var(--map-overlay-blur, 0));
     backdrop-filter: blur(var(--map-overlay-blur, 0));
@@ -1672,6 +1752,7 @@
   }
   .layer-card-header {
     display: flex;
+    flex-shrink: 0;
     align-items: center;
     justify-content: space-between;
     width: 100%;
@@ -1709,6 +1790,8 @@
   }
   .layer-card-body {
     padding: 10px 12px;
+    min-height: 0;
+    overflow-y: auto;
   }
 
   /* Grouped sections (APRS, Weather) within the layers pane. A divider +
@@ -1726,6 +1809,16 @@
     text-transform: uppercase;
     letter-spacing: 1px;
     color: var(--color-text-muted);
+  }
+  .network-assignment { margin-top: 8px; font-size: 0.8rem; }
+  .additional-sources { margin-top: 12px; }
+  .network-assignment summary { cursor: pointer; color: var(--color-text-muted); }
+  .network-assignment p { margin: 8px 0; line-height: 1.4; }
+  .network-channel { display: flex; flex-direction: column; gap: 3px; margin: 8px 0; }
+  .network-channel select { width: 100%; min-width: 0; }
+  :global(.gw-network-badge) {
+    margin-left: 4px; padding-left: 4px; border-left: 1px solid currentColor;
+    font: inherit; letter-spacing: 0;
   }
   .layer-toggles {
     display: flex;

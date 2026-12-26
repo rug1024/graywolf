@@ -16,3 +16,15 @@ const IDS = new Set(THEMES.map((t) => t.id));
 export function isValidTheme(id) {
   return typeof id === 'string' && IDS.has(id);
 }
+
+// Presentation capability follows the selected saved theme, never a second preference.
+export function isSignalTheme(id) {
+  return THEMES.some(theme => theme.id === id && theme.enhancedPackets === true);
+}
+
+// Private themes are parked on the UI archive branch, not shipped in this build.
+export function resolveTheme(id) {
+  const replacement = { signal: 'signal-light', 'signal-night': 'signal-dark', 'neon-signal': 'signal-dark' };
+  const next = Object.hasOwn(replacement, id) ? replacement[id] : id;
+  return isValidTheme(next) ? next : DEFAULT_THEME_ID;
+}

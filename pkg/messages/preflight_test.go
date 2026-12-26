@@ -2,11 +2,14 @@ package messages
 
 import (
 	"context"
+	"errors"
 	"io"
 	"log/slog"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/prometheus/client_golang/prometheus/testutil"
 
 	"github.com/chrissnell/graywolf/pkg/aprs"
 	"github.com/chrissnell/graywolf/pkg/configstore"
@@ -189,5 +192,147 @@ func TestPreflightSendAutoAckRFFallsBackToConfiguredChannel(t *testing.T) {
 	subs := sink.list()
 	if len(subs) != 1 || subs[0].Channel != 7 {
 		t.Fatalf("RF fallback channel: got %+v, want channel=7", subs)
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Auto-ACK spacing. APRS 1.0.1 ch. 14, "Multiple Acknowledgements":
+// acknowledge each instance of a message, but separate multiple
+// acknowledgements by at least 30 seconds.
+// ---------------------------------------------------------------------------
+
+func rfPacket() *aprs.DecodedAPRSPacket {
+	return &aprs.DecodedAPRSPacket{Direction: aprs.DirectionRF, Channel: 1}
+}
+
+func TestPreflightAutoAckOncePerBurstOfCopies(t *testing.T) {
+	p, sink, _, clock := newPreflightForTest(t)
+	// One transmission relayed by several digipeaters/iGates arrives as
+	// copies a few seconds apart (field data: 0-15 s).
+	for _, gap := range []time.Duration{0, time.Second, 7 * time.Second, 6 * time.Second} {
+		clock.Advance(gap)
+		p.SendAutoAck(context.Background(), rfPacket(), "W1ABC", "001")
+	}
+	if got := len(sink.list()); got != 1 {
+		t.Fatalf("copies within %s: want 1 auto-ACK, got %d", AutoAckSpacing, got)
+	}
+	if got := testutil.ToFloat64(p.AutoAcksSuppressed()); got != 3 {
+		t.Fatalf("suppressed counter = %v, want 3", got)
+	}
+	if got := testutil.ToFloat64(p.AutoAcksSent()); got != 1 {
+		t.Fatalf("sent counter = %v, want 1", got)
+	}
+}
+
+func TestPreflightAutoAckReAcksRetryAfterSpacing(t *testing.T) {
+	p, sink, _, clock := newPreflightForTest(t)
+	p.SendAutoAck(context.Background(), rfPacket(), "W1ABC", "001")
+
+	clock.Advance(AutoAckSpacing - time.Second)
+	p.SendAutoAck(context.Background(), rfPacket(), "W1ABC", "001")
+	if got := len(sink.list()); got != 1 {
+		t.Fatalf("copy %s after the ACK: want still 1 auto-ACK, got %d", AutoAckSpacing-time.Second, got)
+	}
+
+	// The sender's retry once the spacing has elapsed since our last
+	// ACK must be acknowledged again: our first ACK may have been lost.
+	clock.Advance(time.Second)
+	p.SendAutoAck(context.Background(), rfPacket(), "W1ABC", "001")
+	if got := len(sink.list()); got != 2 {
+		t.Fatalf("retry %s after the ACK: want 2 auto-ACKs, got %d", AutoAckSpacing, got)
+	}
+}
+
+func TestPreflightAutoAckSpacingIsPerPeerAndMessageID(t *testing.T) {
+	p, sink, _, _ := newPreflightForTest(t)
+	p.SendAutoAck(context.Background(), rfPacket(), "W1ABC", "001")
+	p.SendAutoAck(context.Background(), rfPacket(), "W1ABC", "002")
+	p.SendAutoAck(context.Background(), rfPacket(), "W2XYZ", "001")
+	if got := len(sink.list()); got != 3 {
+		t.Fatalf("distinct (peer, msgid) pairs: want 3 auto-ACKs, got %d", got)
+	}
+	// Peer callsign matching is case-insensitive.
+	p.SendAutoAck(context.Background(), rfPacket(), "w1abc", "001")
+	if got := len(sink.list()); got != 3 {
+		t.Fatalf("same peer in lower case must be spaced: want 3 auto-ACKs, got %d", got)
+	}
+}
+
+func TestPreflightAutoAckSpacingIsPerTransport(t *testing.T) {
+	p, sink, igs, _ := newPreflightForTest(t)
+	p.SendAutoAck(context.Background(), rfPacket(), "W1ABC", "001")
+	p.SendAutoAck(context.Background(), &aprs.DecodedAPRSPacket{Direction: aprs.DirectionIS}, "W1ABC", "001")
+	if len(sink.list()) != 1 || len(igs.list()) != 1 {
+		t.Fatalf("RF and IS copies: want 1 RF + 1 IS auto-ACK, got %d RF + %d IS",
+			len(sink.list()), len(igs.list()))
+	}
+	// A second IS copy inside the window is spaced like RF.
+	p.SendAutoAck(context.Background(), &aprs.DecodedAPRSPacket{Direction: aprs.DirectionIS}, "W1ABC", "001")
+	if got := len(igs.list()); got != 1 {
+		t.Fatalf("IS copies within %s: want 1 IS auto-ACK, got %d", AutoAckSpacing, got)
+	}
+}
+
+func TestPreflightAutoAckFailedSubmitDoesNotStartSpacing(t *testing.T) {
+	p, sink, _, _ := newPreflightForTest(t)
+	sink.err = errors.New("tx queue full")
+	p.SendAutoAck(context.Background(), rfPacket(), "W1ABC", "001")
+	sink.err = nil
+
+	// Nothing went out, so the next copy must be acknowledged at once.
+	p.SendAutoAck(context.Background(), rfPacket(), "W1ABC", "001")
+	if got := len(sink.list()); got != 1 {
+		t.Fatalf("after a failed submit: want 1 auto-ACK, got %d", got)
+	}
+}
+
+func TestAutoAckSpacingUsesEffectiveRFChannelAndPath(t *testing.T) {
+	for _, path := range []string{"RFONLY", "NOGATE"} {
+		t.Run(path, func(t *testing.T) {
+			p, sink, _, clock := newPreflightForTest(t)
+			prefs := &Preferences{}
+			prefs.current.Store(&configstore.MessagePreferences{
+				FallbackPolicy: FallbackPolicyRFOnly,
+				DefaultPath:    path,
+			})
+			p.cfg.Preferences = prefs
+			p.SetAutoAckChannel(1)
+			vhf, lora, fallback := rfPacket(), rfPacket(), rfPacket()
+			lora.Channel = 2
+			fallback.Channel = 0
+			send := func(pkt *aprs.DecodedAPRSPacket) {
+				p.SendAutoAck(context.Background(), pkt, "W1ABC", "001")
+			}
+			send(vhf)
+			send(fallback)
+			clock.Advance(time.Second)
+			send(lora)
+			send(lora)
+			clock.Advance(29 * time.Second)
+			send(lora)
+			send(vhf)
+			got := sink.list()
+			if len(got) != 3 {
+				t.Fatalf("want VHF, LoRa, VHF, got %+v", got)
+			}
+			for i, ch := range []uint32{1, 2, 1} {
+				via := got[i].Frame.Path
+				if got[i].Channel != ch || len(via) != 1 || via[0].String() != path {
+					t.Fatalf("ACK %d: want channel %d via %s, got %+v", i, ch, path, got[i])
+				}
+			}
+		})
+	}
+}
+
+func TestAutoAckFailedISSendAllowsImmediateRetry(t *testing.T) {
+	p, _, igs, _ := newPreflightForTest(t)
+	pkt := &aprs.DecodedAPRSPacket{Direction: aprs.DirectionIS}
+	igs.err = errors.New("offline")
+	p.SendAutoAck(context.Background(), pkt, "W1ABC", "001")
+	igs.err = nil
+	p.SendAutoAck(context.Background(), pkt, "W1ABC", "001")
+	if got := len(igs.list()); got != 1 {
+		t.Fatalf("want one successful IS retry, got %d", got)
 	}
 }

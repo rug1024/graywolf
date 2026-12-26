@@ -41,6 +41,10 @@ export function renderStationPopupHTML(s, { hasStation = null } = {}) {
   }
 
   html += `<div class="stn-sub">${ago} &middot; Ch ${s.channel}</div>`;
+  if (s.is_lora_igate) html += '<div class="stn-sub" title="Aus Gerätekennung oder ausdrücklicher Selbstauskunft erkannt; keine Prüfung der Internetverbindung.">LoRa iGate · erkannt</div>';
+  if (s.reception_labels?.length) {
+    html += `<div class="stn-sub">${s.reception_labels.map(esc).join('<br>')}</div>`;
+  }
   html += `<div class="stn-sep"></div>`;
   html += `<div class="stn-coords">${fmtLat(pos.lat)} ${fmtLon(pos.lon)}</div>`;
 

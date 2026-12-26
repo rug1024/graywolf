@@ -17,6 +17,8 @@ roles.
 
 ## Pages
 
+- [`../fork-status.md`](../fork-status.md) -- active server branch, upstream
+  snapshot, retained changes, retired themes and pending release validation.
 - [`system-topology.md`](system-topology.md) -- processes, ports, persistence, hardware surface, and deployment targets.
 - [`code-map.md`](code-map.md) -- feature/concern -> file lookup, one table per component.
 - [`build-pipelines.md`](build-pipelines.md) -- per-artifact build recipes (Go binary, Rust modem, web UI, proto codegen, OpenAPI, goreleaser, packages, in-app release notes).

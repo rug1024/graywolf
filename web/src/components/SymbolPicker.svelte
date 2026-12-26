@@ -259,7 +259,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-family: var(--font-sans);
+    font-family: ui-monospace, SFMono-Regular, monospace;
     font-size: 18px;
     font-weight: 700;
     line-height: 1;

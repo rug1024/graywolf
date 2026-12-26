@@ -128,6 +128,18 @@ Wiki-side notes:
    re-tag the same version; do not rewrite the release note. See
    [invariant 5](invariants.md).
 
-### Personal Signal typography
+### Signal typography in the server fork
 
-Signal and Signal Night share `web/themes/signal-typography.css`. Inter 4.1 is shipped locally in `web/public/fonts/inter/` with its SIL OFL license, so typography works offline in the embedded web UI and Android APK. Keep `--font-mono` for callsigns, raw packets and terminals. Rebuild the web UI and the Go binary/APK after font changes.
+Signal Light/Dark are supplied by upstream PR #685 (samwathegreat), pinned
+in [`../server-theme-integration.md`](../server-theme-integration.md).
+The PR remains open; these themes are not yet part of Chris Snell's main.
+`web/themes/signal-shared.css` loads Inter and JetBrains Mono from
+`web/src/assets/fonts/signal/`, with the font licenses alongside the assets.
+The fonts are bundled for offline use. Interface text uses `--font-ui`;
+raw packet, code and terminal text retain the fixed-width `--font-mono` role.
+
+The private Signal, Signal Night and Neon Signal implementations are retired.
+Their old font paths and global Inter overrides must not be reintroduced.
+Only saved-theme-ID compatibility remains in `web/index.html` and
+`web/src/lib/themes/registry.js`; both map the old IDs to Signal Light/Dark.
+See [`../fork-status.md`](../fork-status.md) for branch and release status.

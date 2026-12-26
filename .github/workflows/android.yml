@@ -64,6 +64,23 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # The installed mod requires the original certificate. A missing cache
+      # must stop this job before Gradle can generate a different debug key.
+      - name: Restore original mod signing key (never generate a replacement)
+        id: debug-keystore
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.config/.android/debug.keystore
+          key: graywolf-debug-keystore-v1
+          fail-on-cache-miss: true
+
+      - name: Verify the original signing certificate
+        run: |
+          set -euo pipefail
+          signer_sha256="$(keytool -exportcert -keystore "$HOME/.config/.android/debug.keystore" -alias androiddebugkey -storepass android | sha256sum | cut -d ' ' -f 1)"
+          test "$signer_sha256" = '5e8aef2ea71a52a84e723974317c6af39549fb9167d6ff8639cb23d7eae299eb'
+          echo "Original Android signing certificate verified."
+
       # Node is needed by the Gradle webBuild task, which runs
       # `npx vite build` to refresh web/dist before goCrossCompile
       # embeds it via go:embed. Tracks web/package-lock.json so this
@@ -136,34 +153,6 @@ jobs:
           key: gradle-${{ hashFiles('android/**/*.gradle*', 'android/**/gradle-wrapper.properties') }}
           restore-keys: gradle-
 
-      # Android's default debug keystore lives outside the repository. GitHub's
-      # hosted runners are ephemeral, so without persisting it every workflow
-      # run generates a new signing certificate and Android refuses to install
-      # the next debug APK as an update. Keep one branch-scoped debug keystore
-      # in the Actions cache so successive test APKs remain upgrade-compatible.
-      # The debug key is not a release credential and carries no trust value.
-      - name: Restore stable debug keystore
-        id: debug-keystore
-        uses: actions/cache@v4
-        with:
-          path: ~/.config/.android/debug.keystore
-          key: graywolf-debug-keystore-v1
-
-      - name: Create debug keystore on first run
-        if: steps.debug-keystore.outputs.cache-hit != 'true'
-        run: |
-          set -euo pipefail
-          mkdir -p ~/.config/.android
-          keytool -genkeypair -v \
-            -keystore ~/.config/.android/debug.keystore \
-            -storepass android \
-            -alias androiddebugkey \
-            -keypass android \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000 \
-            -dname "CN=Android Debug,O=Android,C=US"
-
       # Diagnostic: prove the NDK clang wrappers are at the path Gradle
       # expects before invoking the build. Cheap insurance against silent
       # NDK-version drift.
@@ -205,6 +194,12 @@ jobs:
         # actual error message lands in the run log instead of just
         # "Process 'command 'go'' finished with non-zero exit value 1".
         run: ./gradlew :app:assembleDebug --no-daemon --stacktrace --info
+
+      - name: Verify the built APK uses the original certificate
+        run: |
+          set -euo pipefail
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs android/app/build/outputs/apk/debug/app-debug.apk | tee android-signature-verification.txt
+          grep -F 'Signer #1 certificate SHA-256 digest: 5e8aef2ea71a52a84e723974317c6af39549fb9167d6ff8639cb23d7eae299eb' android-signature-verification.txt
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v5

@@ -25,6 +25,7 @@ import { clockOffset } from './clock-offset.svelte.js';
 import { get } from 'svelte/store';
 import { online, markConnected, markDisconnected } from '../stores/connection.js';
 import { trailIntersectsBBox } from './viewport-membership-core.js';
+import { stationIntersectsBounds } from './reception-networks.js';
 
 const POLL_BASE_MS = 5_000;
 const POLL_MAX_MS = 60_000;
@@ -283,7 +284,7 @@ export function createDataStore() {
   function pruneOutOfBounds(b) {
     if (!b) return;
     for (const [callsign, s] of stations) {
-      if (trailIntersectsBBox(s.positions, b)) continue;
+      if (stationIntersectsBounds(s, b, trailIntersectsBBox)) continue;
       stations.delete(callsign);
       trails.delete(callsign);
       weather.delete(callsign);
