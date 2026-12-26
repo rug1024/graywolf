@@ -1,3 +1,10 @@
+# Current Android signing baseline (2026-12-26, ARM64 r2)
+
+The final section below supersedes the older certificate and temporary-home
+instructions. The durable private backup has been saved and restored from
+Library; its public certificate SHA-256 is
+`e28600085bf0067f60e18f73594dca06a60b3902213cde56da9be8812ccc64c0`.
+
 # Android update artifacts for graywolf-mod
 
 When delivering an Android APK from this fork as an update to the user's installed Graywolf app:
@@ -233,3 +240,35 @@ Every future build delivery must include a plain-text installation guide as a do
 - Deliver the signed APK with checksum and plain INSTALL.txt. Explain the
   one-time uninstall/data reset and re-entry of KISS/channel settings.
   No Pi or tracker firmware build is authorized by this Android request.
+
+# Durable Android signing backup verified (2026-12-26, ARM64 r2)
+
+- The user authorized saving the private signing key and separate password
+  in private saved files. The temporary home-directory key with certificate
+  ba4cec58 was absent after the environment restarted. The user confirmed
+  that the first 47-MB APK had not been installed, so the fresh-installation
+  artifact was replaced before installation.
+- The final baseline certificate SHA-256 is
+  `e28600085bf0067f60e18f73594dca06a60b3902213cde56da9be8812ccc64c0`.
+  It supersedes both earlier certificate baselines in this file. Keep this
+  same private key for future updates; never replace it on a cache miss.
+- Durable private backup: `/graywolf/Android-Signierung-2026-12-26` in the
+  user's saved files. Restore `graywolf-mod-android-signing-2026-12-26.p12`
+  and `graywolf-mod-android-signing-password-2026-12-26.txt`; alias is
+  `graywolf-mod`. `README-Signatursicherung.txt` records the fixed Library
+  IDs, versions, verification and recovery procedure. No secret values or
+  private key bytes belong in Git, logs or public Actions artifacts.
+- All three saved key/password/certificate files were restored into a fresh
+  private directory and compared byte for byte. The restored key signed the
+  final APK; apksigner verified the exact certificate above. A temporary
+  workspace path or an Actions cache is not the durable backup.
+- Final APK: `graywolf-mod-bd3d7f5-android-arm64-r2.apk`, 28,513,752 bytes,
+  SHA-256 `27a32dcb29adc7a86f4243feb4e5cd823c37bb432763181563a7a03aa1af1080`.
+  Source remains bd3d7f5. Only the two x86_64 libraries were removed from the
+  tested unsigned CI artifact; retained entries are byte-identical and ZIP
+  alignment and the final APK signature were verified. No recompilation,
+  Pi build or tracker firmware change was performed for this replacement.
+- Prefer ARM64-only APKs for the user's phone. Before linking any future
+  APK, restore this backup, verify the signing certificate and include the
+  plain installation guide. If the backup cannot be accessed, stop delivery
+  instead of silently generating another signing key.
