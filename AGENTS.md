@@ -1,3 +1,11 @@
+# Current project scope (2026-12-29): server only
+
+Android is retired: do not maintain, build, sign or deliver APKs.
+Before any work read the current decision record in full:
+https://github.com/rug1024/graywolf/blob/rollback-map-networks-2026-12-29/docs/project-state.md
+Generic build requests are server only. This branch is archival; older
+Android instructions below are historical. Do not reactivate either Android workflow.
+
 # Current map rollback decision (2026-12-29)
 
 Read `docs/map-network-rollback.md` and `docs/mod-baseline.md` before edits.
