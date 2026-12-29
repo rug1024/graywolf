@@ -47,4 +47,24 @@
   .header-text {
     min-width: 0;
   }
+
+  @media (max-width: 768px), (orientation: landscape) and (max-height: 500px) {
+    :global(:root[data-platform='android']) .page-header {
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    :global(:root[data-platform='android']) .page-title {
+      font-size: 18px;
+      line-height: 1.2;
+      letter-spacing: 0.04em;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+    :global(:root[data-platform='android']) .page-subtitle {
+      font-size: 12px;
+      line-height: 1.3;
+      margin-top: 2px;
+    }
+  }
 </style>

@@ -36,23 +36,13 @@ Erwartete Version beider Programme: __VERSION__
 Anschliessend die Weboberflaeche mit Strg+F5 neu laden.
 Bei Startproblemen: sudo journalctl -u graywolf.service -n 80 --no-pager
 
-Kartenfilter fuer Empfangsnetze
-------------------------------
-Unter Map Layers > Empfangsnetze > Kanalzuordnung jeden Empfangskanal
-einmal APRS VHF, LoRa APRS oder MeshCom zuordnen. Diese Zuordnung und
-die unabhaengigen Haken werden pro Browser gespeichert.
-APRS-IS und Nicht zugeordnet haben eigene Haken. Jede Kombination zeigt
-nur die ausdruecklich ausgewaehlten Quellen. Im frischen Browser sind alle
-fuenf Empfangsquellen und der iGate-Selektor aktiv. Bestehende Teilansichten bleiben beim Update erhalten.
-MeshCom erhaelt ein MC-Label.
-Alte Verlaufsdaten enthalten teilweise nur einen Empfangsweg; weitere
-Empfangswege werden ab diesem Build getrennt gespeichert.
-
-Der vierte Haupt-Haken LoRa iGates zeigt erkennbare LoRa-iGate-Stationen
-unabhaengig vom Empfangskanal, auch ueber APRS-IS. Fuer eine reine
-iGate-Ansicht im Abschnitt Empfangsnetze nur diesen Haken aktivieren;
-auch die beiden Haken unter Weitere Quellen ausschalten. Stations bleibt an.
-TOCALL und eindeutige Selbstauskunft dienen zur Erkennung. Bekannte Tracker
-werden ausgeschlossen. Nicht jede Station gibt ihren Typ eindeutig an.
-Die Erkennung bestaetigt keine aktive Internetverbindung. Aeltere Daten
-erhalten die Geraetekennung mit spaeteren Beacons.
+Karte nach dem Rueckbau
+----------------------
+Empfangsnetzfilter, Karten-Kanalzuordnung, LoRa-iGate-Selektor und MC-Badges
+sind entfernt. Alte Zuordnungen im Browser werden nicht mehr ausgewertet.
+Die bisherigen Layer, Zeitspanne, Direct RX und RF Only bleiben erhalten.
+Fuer eine uneingeschraenkte Stationsansicht Direct RX und RF Only ausschalten.
+Keine Datenbank loeschen. Historische Zusatzdaten bleiben auf der Platte;
+reservierte Empfangsweg-Kopien werden nicht als doppelte Stationen geladen.
+MeshCom wird nicht weiter eingebunden. Seine fruehere KISS-Verbindung in
+der Oberflaeche deaktiviert lassen oder entfernen; LoRa-KISS unveraendert lassen.

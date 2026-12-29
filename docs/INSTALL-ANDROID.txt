@@ -1,28 +1,32 @@
-Graywolf Mod Android - Neuinstallation __COMMIT__
+Graywolf Mod Android - Installation / Update __COMMIT__
 
 Datei: graywolf-mod-__COMMIT__-android.apk
 Quellstand: __FULL_COMMIT__
 Paketname: com.nw5w.graywolf
 
-Dieser Build verwendet einen NEUEN Signaturschluessel. Der Nutzer hat die
-Neuinstallation ausdruecklich akzeptiert. Ein Update ueber die alte APK
-mit dem frueheren Zertifikat ist deshalb nicht moeglich.
+Dieser Build verwendet den seit ARM64-r2 dauerhaft gesicherten Schluessel.
+Eine vorhandene ARM64-r2-Installation mit dem unten genannten Zertifikat
+als Update aktualisieren, nicht deinstallieren. Nur deutlich aeltere APKs
+mit anderem Zertifikat benoetigen die bereits besprochene Neuinstallation.
 
-1. Vor dem Deinstallieren bei Bedarf Rufzeichen, KISS-Verbindungen,
-   Kanalzuordnung und weitere benoetigte Einstellungen notieren.
-   Beim Deinstallieren gehen lokale App-Einstellungen und der lokale
-   Nachrichtenverlauf verloren.
-2. Die bestehende Graywolf-App auf Android beenden und deinstallieren.
+1. Bei einem normalen Update bleiben Einstellungen und Nachrichten erhalten.
+   Nur vor einer erforderlichen Neuinstallation Rufzeichen, KISS-Verbindungen,
+   Funkkanaele und weitere benoetigte Einstellungen notieren.
+2. Die bestehende Graywolf-App beenden. Bei passendem Zertifikat direkt
+   aktualisieren. Nur bei einem aelteren, anderen Zertifikat nach Sicherung
+   der Einstellungen deinstallieren; dabei gehen lokale App-Daten verloren.
 3. Die neue APK auf das Smartphone kopieren und ueber den Dateimanager
    installieren. Falls erforderlich, fuer diesen Dateimanager das
    Installieren von Apps aus dieser Quelle erlauben.
-4. Graywolf starten und das Rufzeichen sowie die bisherigen KISS-Daten
-   fuer den Raspi neu eintragen: Adresse, Port, Modus und Kanalzuordnung.
+4. Graywolf starten und die vorhandenen Einstellungen pruefen. Nur nach
+   Neuinstallation Rufzeichen und KISS-Daten fuer den Raspi neu eintragen:
+   Adresse, Port, Modus und Funkkanal.
    Die Radio-/Bluetooth-Berechtigungen nur passend zur verwendeten
    Anbindung erteilen. Bei gewuenschtem Senden auch die TX-Freigaben pruefen.
-5. Unter Live Map die Empfangsnetze den lokalen Empfangskanaelen zuordnen.
-   Fuer eine vollstaendige Ansicht Direct RX und RF Only ausschalten.
-   Die Auswahl wird in dieser App beziehungsweise im Browser gespeichert.
+5. Unter Live Map werden keine Empfangsnetze mehr zugeordnet. Die
+   frueheren Karten-Zuordnungen werden nicht mehr verwendet. Fuer eine
+   vollstaendige Ansicht Direct RX und RF Only ausschalten. MeshCom wird
+   nicht mehr eingebunden; seine KISS-Verbindung deaktiviert lassen.
 6. Wenn der Raspi das iGate uebernimmt, RF->APRS-IS in der Android-App
    ausgeschaltet lassen, sofern keine zusaetzliche Weiterleitung gewollt ist.
 7. Empfang und Senden ueber KISS auf den Geraeten pruefen. Der neue Build
@@ -32,9 +36,8 @@ Pruefung auf Windows (PowerShell, im Downloadordner):
 Get-FileHash .\graywolf-mod-__COMMIT__-android.apk -Algorithm SHA256
 Den Wert mit SHA256SUMS.txt vergleichen.
 
-Neues oeffentliches Signaturzertifikat, SHA-256:
-ba4cec58885da3baf961345c01f3898c70a508b186b90407b37fa026ac5e7e8a
+Gesichertes oeffentliches Signaturzertifikat, SHA-256:
+e28600085bf0067f60e18f73594dca06a60b3902213cde56da9be8812ccc64c0
 
 Der private Signaturschluessel ist nicht im APK-Paket enthalten.
-Spaetere Updates dieser Neuinstallation muessen denselben neuen
-Signaturschluessel verwenden.
+Spaetere Updates muessen denselben gesicherten Signaturschluessel verwenden.

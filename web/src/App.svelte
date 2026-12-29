@@ -235,12 +235,12 @@
   @media (max-width: 768px) {
     .main-content {
       margin-left: 0;
-      margin-top: calc(56px + var(--safe-area-top));
+      margin-top: calc(var(--mobile-top-bar-height) + var(--safe-area-top));
       padding: 16px;
     }
     .main-content.full-bleed {
-      height: calc(100vh - 56px - var(--safe-area-top));
-      height: calc(100dvh - 56px - var(--safe-area-top));
+      height: calc(100vh - var(--mobile-top-bar-height) - var(--safe-area-top));
+      height: calc(100dvh - var(--mobile-top-bar-height) - var(--safe-area-top));
     }
   }
 
@@ -260,6 +260,12 @@
     .main-content.full-bleed {
       height: 100vh;
       height: 100dvh;
+    }
+  }
+
+  @media (max-width: 768px), (orientation: landscape) and (max-height: 500px) {
+    :global(:root[data-platform='android']) .main-content:not(.full-bleed) {
+      padding: 10px 12px;
     }
   }
 </style>

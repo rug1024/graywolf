@@ -1,4 +1,18 @@
+# Current map rollback decision (2026-12-29)
+
+Read `docs/map-network-rollback.md` and `docs/mod-baseline.md` before edits.
+The user withdrew map channel assignment, reception-network filters and
+MeshCom integration. These decisions supersede all earlier acceptance notes.
+Keep real radio channels and message/ACK routing, prepared Android density,
+Signal themes and the verified e2860008 Android signing backup. No new release
+build is authorized merely by preparing this rollback.
+
 # Current Android signing baseline (2026-12-26, ARM64 r2)
+
+Before edits or build delivery, read `docs/mod-baseline.md` for the current
+cross-feature decisions and the distinction between delivered, prepared and
+hardware-verified work. Older entries below can be superseded; never restore
+retired presentation merely because it appears in the historical record.
 
 The final section below supersedes the older certificate and temporary-home
 instructions. The durable private backup has been saved and restored from
@@ -272,3 +286,27 @@ Every future build delivery must include a plain-text installation guide as a do
   APK, restore this backup, verify the signing certificate and include the
   plain installation guide. If the backup cannot be accessed, stop delivery
   instead of silently generating another signing key.
+
+# Compact Android presentation restored (2026-12-26, prepared after ARM64 r2)
+
+- The user reaffirmed the existing compact-layout requirement after the
+  delivered Android dashboard wasted space above navigation, below its
+  heading and inside channel cards. Treat this as a correction to the
+  delivered Android presentation, not a new theme or typography redesign.
+- Bootstrap marks the actual native bridge platform before mounting.
+  Android's native WebView margins already exclude the system bars, so the
+  web layout must not reserve another top safe-area strip. Ordinary mobile
+  browsers retain their safe-area handling and 56px navigation.
+- Android phone navigation is 48px high and retains 44px touch targets.
+  Main content, full-bleed routes and the update banner share its height
+  variable. Keep the landscape rail and native status/navigation-bar safety.
+- Android phone page headings use 18px text, a 2px subtitle gap and 10px
+  separation from the content. Explicitly clear the generic h2 underline,
+  padding and bottom margin so those defaults cannot reopen the large gap.
+- Android channel cards use 10px padding and 7px row gaps, with tighter
+  status chips, line heights, counters and routing rows. Retain every status
+  field, theme font and palette; leave desktop/server presentation intact.
+- Validation: 628 existing web tests passed; all five changed Svelte
+  components compile without warnings. Device layout validation remains
+  pending. No APK, Raspberry Pi build or tracker build was started for this
+  correction. Include it in the next explicitly authorized Android build.

@@ -831,7 +831,7 @@
       top: 0;
       left: 0;
       right: 0;
-      height: calc(56px + var(--safe-area-top));
+      height: calc(var(--mobile-top-bar-height) + var(--safe-area-top));
       padding: var(--safe-area-top) 8px 0
         max(8px, env(safe-area-inset-right));
       padding-left: max(8px, env(safe-area-inset-left));
@@ -882,7 +882,7 @@
       bottom: 0;
       width: calc(var(--landscape-rail-width) + env(safe-area-inset-left));
       height: auto;
-      padding: max(8px, env(safe-area-inset-top)) 0
+      padding: max(8px, var(--safe-area-top)) 0
         max(8px, env(safe-area-inset-bottom));
       padding-left: env(safe-area-inset-left);
       background: var(--bg-secondary);

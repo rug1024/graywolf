@@ -177,11 +177,11 @@
   @media (max-width: 768px) {
     .server-updated-banner {
       margin-left: 0;
-      /* Portrait phones: the sidebar is a fixed top bar (56px tall plus
+      /* Portrait phones: the sidebar is a fixed top bar (shared height plus
          the safe area, the same calc .main-content clears in App.svelte)
          at z-index 100, so a banner sticky at top: 0 renders underneath
          it and is never seen. Stick below the bar instead. */
-      top: calc(56px + var(--safe-area-top));
+      top: calc(var(--mobile-top-bar-height) + var(--safe-area-top));
     }
   }
 

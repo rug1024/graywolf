@@ -1,5 +1,16 @@
 # Fork status, 21 December 2026
 
+29 December: map channel assignment/reception-network filters are withdrawn.
+MeshCom integration is discontinued. See [map-network-rollback.md](map-network-rollback.md).
+The rollback and compact Android correction are prepared, not yet released.
+
+**Current operating baseline:** see [mod-baseline.md](mod-baseline.md), updated
+26 December. The dated sections below retain the maintenance history; older
+delivery/signing statements do not describe the current Android release.
+Android bd3d7f5 ARM64 r2 has been delivered and its e2860008 signing-key backup
+has been saved and verified. Compact Android layout corrections are prepared,
+not yet built. The confirmed installed Raspberry Pi build remains 643c60ea.
+
 ## Upstream snapshot
 
 Repository: https://github.com/chrissnell/graywolf

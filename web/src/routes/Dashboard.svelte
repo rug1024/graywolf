@@ -692,4 +692,95 @@
     color: var(--color-text-dim);
     font-size: 13px;
   }
+
+  /* Phone density is independent of the selected palette. Keep every live
+     status and the supplied theme fonts, with less padding and line spacing. */
+  @media (max-width: 768px), (orientation: landscape) and (max-height: 500px) {
+    :global(:root[data-platform='android']) .readiness-row {
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    :global(:root[data-platform='android']) .ready-chip {
+      padding: 3px 8px;
+      font-size: 11px;
+      line-height: 1.3;
+    }
+    :global(:root[data-platform='android']) .channel-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    :global(:root[data-platform='android']) .ch-card {
+      min-width: 0;
+      padding: 10px;
+      gap: 7px;
+    }
+    :global(:root[data-platform='android']) .ch-header {
+      flex-wrap: wrap;
+      gap: 3px 8px;
+    }
+    :global(:root[data-platform='android']) .ch-heading-row {
+      gap: 4px 10px;
+    }
+    :global(:root[data-platform='android']) .ch-title {
+      font-size: 14px;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+    :global(:root[data-platform='android']) .ch-modem {
+      font-size: 10px;
+      line-height: 1.3;
+      letter-spacing: 0;
+    }
+    :global(:root[data-platform='android']) .ch-indicators {
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    :global(:root[data-platform='android']) .indicator {
+      gap: 4px;
+      font-size: 10px;
+      line-height: 1.3;
+    }
+    :global(:root[data-platform='android']) .ind-dot {
+      width: 8px;
+      height: 8px;
+      flex-shrink: 0;
+    }
+    :global(:root[data-platform='android']) .kiss-audio-note {
+      font-size: 11px;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+    :global(:root[data-platform='android']) .ch-stats {
+      flex-wrap: wrap;
+      gap: 3px 14px;
+      font-size: 11px;
+      line-height: 1.3;
+    }
+    :global(:root[data-platform='android']) .channel-gates {
+      padding-top: 6px;
+      gap: 3px;
+      font-size: 10px;
+      line-height: 1.3;
+    }
+    :global(:root[data-platform='android']) .channel-gate {
+      gap: 3px 8px;
+    }
+    :global(:root[data-platform='android']) .stats-grid {
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    :global(:root[data-platform='android']) .stat-card {
+      padding: 10px;
+      gap: 2px;
+    }
+    :global(:root[data-platform='android']) .stat-value {
+      font-size: 22px;
+      line-height: 1.2;
+    }
+    :global(:root[data-platform='android']) .stat-value.gps-value {
+      font-size: 14px;
+    }
+  }
 </style>

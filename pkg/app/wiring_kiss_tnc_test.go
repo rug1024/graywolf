@@ -263,7 +263,7 @@ func TestKissTncLoRaPositionReachesCacheAndPacketLog(t *testing.T) {
 	}
 	h.waitDispatched(1, 2*time.Second)
 	stations := h.app.stationCache.QueryBBox(stationcache.BBox{SwLat: -90, SwLon: -180, NeLat: 90, NeLon: 180}, time.Hour)
-	if len(stations) != 1 || stations[0].Callsign != "KD7ABC-7" || len(stations[0].Receptions) != 1 || stations[0].Receptions[0].Channel != 4 {
+	if len(stations) != 1 || stations[0].Callsign != "KD7ABC-7" || stations[0].Channel != 4 {
 		t.Fatalf("LoRa position not retained on the actual ingress: %+v", stations)
 	}
 	entries := h.app.plog.Query(packetlog.Filter{Channel: 4, Direction: packetlog.DirRX, Search: "KD7ABC-7", Limit: 1})

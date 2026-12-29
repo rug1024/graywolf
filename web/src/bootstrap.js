@@ -10,6 +10,14 @@
 // that store's top-level fetches fire before the wrappers install.
 
 import { installSecureFetch, installSecureWebSocket } from './lib/secureFetch.js';
+import { Platform } from './lib/platform.js';
 
 installSecureFetch();
 installSecureWebSocket();
+
+// The native shell fits the WebView inside the system bars. Mark it before
+// mounting so CSS can avoid reserving the same status-bar space a second time.
+// An Android browser without the app bridge keeps the ordinary web layout.
+if (typeof document !== 'undefined') {
+  document.documentElement.dataset.platform = Platform.kind;
+}
