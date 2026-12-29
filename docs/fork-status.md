@@ -1,3 +1,7 @@
+Current scope is server only; Android is retired. Read [project-state.md](project-state.md)
+for current decisions and delivered/installed status. Earlier Android work
+is historical.
+
 # Fork status, 21 December 2026
 
 Current decision, 29 December: the map reception-network feature and channel

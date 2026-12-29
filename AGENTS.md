@@ -1,3 +1,14 @@
+# Current scope: Raspberry Pi / server only (confirmed 2026-12-29)
+
+Before any work, read docs/project-state.md in full. It is the current
+project decision record and supersedes conflicting historical entries below.
+Android is retired: no maintenance, builds, signing, or new APK delivery.
+A generic build request means server only. Do not reactivate the disabled
+android.yml or android-legacy-update-sign.yml workflows. MeshCom and private
+themes are retired; preserve ordinary radio channels and LoRa KISS.
+Record new decisions in the project state before acting. Run
+python3 scripts/check-build-scope.py server before an explicitly requested build.
+
 # Current rollback decision (2026-12-29)
 
 Read `docs/map-network-rollback.md` before further changes. The user withdrew

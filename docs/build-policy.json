@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "confirmed_on": "2026-12-29",
+  "build_targets": {
+    "server": true,
+    "android": false
+  },
+  "android_maintenance": false,
+  "meshcom_integration": false,
+  "private_themes": false,
+  "explicit_build_request_required": true,
+  "authoritative_decisions": "docs/project-state.md"
+}

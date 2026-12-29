@@ -1,0 +1,84 @@
+# Graywolf: verbindliche Projektakte
+
+Stand: 29. Dezember 2026. Vor jeder Arbeit vollstaendig lesen.
+Diese Datei beschreibt den aktuellen Beschlussstand. Fruehere AGENTS-,
+Fork- und Android-Notizen gelten nur, soweit sie hier nicht abgeloest sind.
+Eine aktuelle ausdrueckliche Nutzeraenderung wird zuerst hier eingetragen.
+
+## Geltungsbereich
+
+- Aktiv: Raspberry-Pi-/Linux-ARM64-Server, graywolf und graywolf-modem.
+- Android ist eingestellt: weder Pflege, Aenderungen, Builds, APK-Signierung
+  noch Auslieferung neuer APKs. Ein allgemeines "build" meint nur Raspi/Server.
+  Keine Wiederaufnahme aus alten Branches oder alten Freigaben ableiten.
+  Nur eine ausdrueckliche neue Nutzerentscheidung kann dies aendern.
+- MeshCom wird nicht mehr in Graywolf eingebunden.
+- Karten-Kanalzuordnung, Empfangsnetzfilter, MC-Badges und LoRa-iGate-Selektor
+  sind zurueckgenommen. Normale Funkkanaele und LoRa-KISS bleiben erhalten.
+- Die gelieferten Signal-Themes samt Fonts bleiben. Private Themes und
+  globale Inter-Eingriffe werden nicht wieder aufgenommen.
+- Tracker-Firmware gehoert in einen anderen Chat; keine Tracker-Builds hier.
+- Alte Android-Quellen, APKs und gesicherte Signaturschluessel nur archivieren;
+  weder loeschen noch als laufenden Arbeitsauftrag behandeln.
+
+## Beschlossen, gebaut, installiert
+
+| Bereich | Gesicherter Stand | Noch nicht belegt |
+| --- | --- | --- |
+| Server | Build c8388ee7, Workflow 52616270773 erfolgreich; Go, Rust und 611 Webtests geprueft. ZIP und INSTALL-Raspi-c8388ee7.txt ausgeliefert. | Installation und Funkpruefung auf dem Nutzer-Raspi. Letzte bestaetigte installierte Kennung: 643c60ea. |
+| Android | Eingestellt. Der am 29. Dezember irrtuemlich gebaute Stand 4add44ba ist historischer Bestand, kein Auftrag zur weiteren Pflege. | Keine weitere APK erstellen oder empfehlen. |
+| LoRa-Empfang | Empfang am 27. Dezember durch Logs und TCP-Zaehler belegt; LoRa-KISS bleibt. | Ursache der vorherigen Empfangspause ist ungeklaert; kein bewiesener MeshCom- oder Kanalzuordnungsfehler. |
+
+Aktiver Serverzweig: rollback-map-networks-2026-12-29.
+Der Quellstand vor der zurueckgenommenen Kartenfunktion war 6b8fcfca.
+Die Paketsuchkorrektur aus 981c74fe bleibt. Bei Historydaten Zusatzzeilen
+und Spalten erhalten; reservierte rx:-Kopien nicht als Stationen laden.
+Keine Laufzeitdatenbank oder gespeicherte Einstellungen ungefragt aendern.
+
+## Erhaltene Funktionen und Einstellungen
+
+| Bereich | Gültige Vorgabe | Quellbeleg / Grenze |
+| --- | --- | --- |
+| RF→IS | Ein Hauptschalter steuert sämtliche Uplink-Pfade; Dashboard zeigt seinen tatsächlichen Zustand. Android darf nicht unbeabsichtigt als zusätzliches iGate aktiviert werden. | `pkg/igate`, `pkg/app`, `lib/igateDashboard.js`; Anzeige und Weiterleitung nicht aus bloßer Internetverbindung ableiten. |
+| APRS-IS-Ausgabe | Digipeater-Sterne erhalten; CR/LF vor der Internet-Ausgabe behandeln; ursprüngliches RF-Paket bewahren. | `pkg/igate/tnc2_test.go`; empfangene Rohdaten nicht nachträglich umschreiben. |
+| Ausschlusslisten | Konfigurierbare RF→IS-Quellenliste ohne fest eingebaute persönliche Rufzeichen; separate DAPNET/POCSAG-Regeln erhalten. | `pkg/igate/source_exclusion_test.go`, `rf_to_is_blocklist_test.go`. |
+| Downlink / qAR/qAO | Direkt gehörte Quellen unabhängig vom Uplink erfassen; qAR nur bei passender direkter RF-Erreichbarkeit und möglicher Rückstrecke. | `pkg/igate/qconstruct_test.go`, `is_to_rf_spec_test.go`; deaktivierte Filterzeilen nicht wieder einschalten. |
+| Nachrichtenkanal | Empfangskanal mit vollständigem Namen sichtbar machen; Antworten und ACKs über den passenden RF-Kanal. Explizite TX-Kanalwahl erhalten. | `components/messages/reply-channel.js`, `pkg/messages`; kein pauschaler erster Kanal. |
+| Nachrichtenpfad | Send path als Transport und APRS packet path als Funkpfad unterscheiden. Dropdown einschließlich RFONLY, NOGATE und konkretem Digi-Rufzeichen; Erklärung für Einsteiger; Einstellungen je Unterhaltung. | `RFPathPicker.svelte`, `ComposeNewModal.svelte`, `rf-path.test.js`; Marker sind Aufforderungen an fremde iGates, keine Garantie. |
+| Wiederholte ACKs | Übernommene #713-Anpassung mit #641-Pfaden und 30 Sekunden Abstand je RF-Kanal/Peer/Nachrichten-ID erhalten. | `pkg/messages/preflight_test.go`; APRS-IS getrennt, Reservierung bei fehlgeschlagenem Submit freigeben. |
+| Beacons / #612 | Explizit deaktivierte Beacons bleiben bei Anlage deaktiviert; ausgelassener Wert verwendet weiterhin den vorgesehenen Standard. IS-only bleibt unabhängig vom RF-Kanal. | `pkg/configstore/store.go`, `pkg/webapi/dto/beacon.go`; #612 ist diese Beacon-Korrektur, kein GPS-Patch. |
+| KISS / #662 | Bestehende serverseitige Picker-/Reconnect-Korrekturen, Netzwerk-KISS und TX-Freigaben erhalten; keine Android-/BLE-Weiterentwicklung. | Übernommen in `b6cfca4`; eine verbundene KISS-Schnittstelle allein beweist weder TX-Freigabe noch Funkzustellung. |
+| Messages / Logs | Filter-/Löschen-Schaltflächen dürfen sich nicht überdecken. Tags vollständig und bei Bedarf umbrechend; vollständige Kanalnamen, Ch:/Dist:, ganze Entfernungen und lokale Zeit. | Aktueller PacketLogViewer aus #686 mit Tag-Korrektur; alte feste Spaltenbreiten und kombinierte DETAILS-Anordnung nicht zurückholen. |
+| Paketsuche | Suchtext und Richtung vor dem Trefferlimit auf dem Server filtern; verzögerte Antworten dürfen neuere Auswahl nicht überschreiben. | `packetlog.Query`, `Logs.svelte`; im ausgelieferten Serverbuild c8388ee7 enthalten; Installation noch nicht bestaetigt. |
+| Empfangsnetze / MeshCom | Zurückgenommen: keine Karten-Kanalzuordnung, Empfangsnetzfilter, MC-Badges oder LoRa-iGate-Klassifizierung. | Stationscache/History/API wieder auf Basis 6b8fcfca; alte reservierte Historyzeilen werden ohne Datenlöschung ausgeblendet. |
+| Kartenfilter | Direct RX und RF Only sind zusätzliche einschränkende Filter. Bestehende Benutzerauswahl erhalten; bei frischer Konfiguration beide aus. | `layer-toggles-core.js`; der Nutzer bestätigte mehr Stationen nach Ausschalten von Direct RX. Kein daraus abgeleiteter Empfangsdefekt. |
+| Themes / Schriften | Gelieferte Signal Light/Dark aus #685 einschließlich ihrer Fonts und Kartenschrift erhalten; andere gelieferte Paletten bleiben wählbar. | Private Signal/Signal Night/Neon-Themes und globale Inter-Overrides sind abgelöst; nur gespeicherte Theme-ID-Aliase bleiben. |
+| Karte / OSM | Kanonisches OSM-Tileziel, metrische Darstellung, einheitenbewusster Maßstab, ursprünglicher Kompass, Karten-Service-Isolierung. | OSM-URL allein garantiert keine Behebung eines browserabhängigen Zugriffsblocks. Keine erneute Schrift-/Kompass-Neugestaltung. |
+| Weitere Defaults | Radar aus ohne unnötiges Polling; Updateprüfungen standardmäßig aus, bei Aktivierung 24-Stunden-Takt; euro.aprs2.net, Großschreibung von Rufzeichen, Buildkennung und neueste Logeinträge zuerst erhalten. | Bereits gespeicherte Bedienereinstellungen nicht mit Standardwerten überschreiben. Startup/Reload können bei aktivierten Updateprüfungen weiterhin einen Abruf auslösen. |
+| Modem / #689 | Begrenztes Warten auf abgeschlossene Wiedergabe und bestehende PTT-Fehlerbehandlung erhalten. | Quellcodeübernahme ersetzt keinen AIOC-/Funk-Hardwaretest. |
+
+## Verbindlicher Arbeitsablauf
+
+1. Zu Beginn diese Projektakte und AGENTS.md lesen. Nicht aus einer
+   alten Chat-Zusammenfassung allein auf den aktuellen Auftrag schliessen.
+2. Jede neue, ersetzte oder zurueckgenommene Entscheidung hier sofort
+   mit Datum festhalten; widersprechende alte Vorgaben sichtbar abloesen.
+3. Vor einem Build kurz den Umfang nennen: Plattform, Quellrevision,
+   ausgewaehlte Aenderungen und beizubehaltende Einstellungen. Eine vorhandene
+   Freigabe nicht erneut erfragen; nur bei einem echten Widerspruch stoppen.
+4. Builds nur auf ausdruecklichen Auftrag. Vor Start
+   python3 scripts/check-build-scope.py server ausfuehren. Android ist gesperrt.
+5. Vor einem angeforderten neuen Serverbuild upstream Main, relevante PRs
+   und Issues pruefen. Neue Aenderungen nicht ohne Auswahl integrieren.
+6. Nach der Arbeit Status aktualisieren: vorbereitet, getestet, gebaut,
+   ausgeliefert und auf dem Nutzergeraet bestaetigt sind getrennte Zustaende.
+7. Jede Auslieferung enthaelt eine .txt-Installationsanleitung und Pruefsummen;
+   Backups trennen bin/ und data/. Keine Builds nur fuer Dokumentationspflege.
+
+## Technische Sperren
+
+Am 29. Dezember wurden im Fork rug1024/graywolf die Workflows android.yml
+und android-legacy-update-sign.yml manuell deaktiviert. Nicht reaktivieren.
+Die maschinenlesbare Buildrichtlinie steht in docs/build-policy.json.
+Der ARM64-Workflow prueft sie vor dem Build. Diese Sperren ergaenzen
+Arbeitsanweisungen; sie ersetzen keine aktuellen Nutzerentscheidungen.
