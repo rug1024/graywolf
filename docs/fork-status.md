@@ -1,5 +1,11 @@
 # Fork status, 21 December 2026
 
+Current decision, 29 December: the map reception-network feature and channel
+assignment are withdrawn, and MeshCom will no longer be integrated. See
+[map-network-rollback.md](map-network-rollback.md). Historical acceptance
+notes below are superseded. The independent log-search fix remains selected.
+The rollback source is prepared separately from a release or installation.
+
 ## Upstream snapshot
 
 Repository: https://github.com/chrissnell/graywolf

@@ -1,3 +1,17 @@
+# Current rollback decision (2026-12-29)
+
+Read `docs/map-network-rollback.md` before further changes. The user withdrew
+the reception-network/channel-assignment feature and MeshCom integration.
+The historical feature instructions below are superseded. Preserve ordinary
+radio channels, message/ACK routing and independent accepted fixes. Do not
+silently reintroduce network filters or deploy an older unreviewed database
+reader. This source preparation does not authorize a release build.
+
+For future Android builds, the older certificate instructions below are
+historical. Use the verified private backup described on android-2026-12-26
+in docs/mod-baseline.md; the current certificate SHA-256 is
+`e28600085bf0067f60e18f73594dca06a60b3902213cde56da9be8812ccc64c0`.
+
 # Android update artifacts for graywolf-mod
 
 When delivering an Android APK from this fork as an update to the user's installed Graywolf app:

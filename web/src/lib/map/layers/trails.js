@@ -250,8 +250,7 @@ export function mountTrailsLayer(map, getStations, opts = {}) {
     const lineFeatures = [];
     const dotFeatures = [];
 
-    for (const [key, s] of stations) {
-      const callsign = s.callsign || key;
+    for (const [callsign, s] of stations) {
       if (filter && !filter(s)) continue;
       const pts = s.positions;
       if (!pts || pts.length < 2) continue;
