@@ -25,7 +25,7 @@ Eine aktuelle ausdrueckliche Nutzeraenderung wird zuerst hier eingetragen.
 
 | Bereich | Gesicherter Stand | Noch nicht belegt |
 | --- | --- | --- |
-| Server | Build c8388ee7, Workflow 52616270773 erfolgreich; Go, Rust und 611 Webtests geprueft. ZIP und INSTALL-Raspi-c8388ee7.txt ausgeliefert. | Installation und Funkpruefung auf dem Nutzer-Raspi. Letzte bestaetigte installierte Kennung: 643c60ea. |
+| Server | Build b4488edf, Workflow 52825510748 erfolgreich; Go-Pruefungen, 620 Webtests, native ARM64 Go/Rust-Builds und Versionsgleichheit bestanden. ZIP, INSTALL-Raspi-b4488edf.txt und Pruefsummen ausgeliefert und unter /graywolf/Server-b4488edf gesichert. Vorheriger Build: c8388ee7. | Installation, visuelle Pruefung und Funkpruefung auf dem Nutzer-Raspi. Letzte bestaetigte installierte Kennung: 643c60ea. |
 | Android | Eingestellt. Der am 29. Dezember irrtuemlich gebaute Stand 4add44ba ist historischer Bestand, kein Auftrag zur weiteren Pflege. | Keine weitere APK erstellen oder empfehlen. |
 | LoRa-Empfang | Empfang am 27. Dezember durch Logs und TCP-Zaehler belegt; LoRa-KISS bleibt. | Ursache der vorherigen Empfangspause ist ungeklaert; kein bewiesener MeshCom- oder Kanalzuordnungsfehler. |
 
@@ -52,8 +52,8 @@ Keine Laufzeitdatenbank oder gespeicherte Einstellungen ungefragt aendern.
 | Paketsuche | Suchtext und Richtung vor dem Trefferlimit auf dem Server filtern; verzögerte Antworten dürfen neuere Auswahl nicht überschreiben. | `packetlog.Query`, `Logs.svelte`; im ausgelieferten Serverbuild c8388ee7 enthalten; Installation noch nicht bestaetigt. |
 | Empfangsnetze / MeshCom | Zurückgenommen: keine Karten-Kanalzuordnung, Empfangsnetzfilter, MC-Badges oder LoRa-iGate-Klassifizierung. | Stationscache/History/API wieder auf Basis 6b8fcfca; alte reservierte Historyzeilen werden ohne Datenlöschung ausgeblendet. |
 | Kartenfilter | Direct RX und RF Only sind zusätzliche einschränkende Filter. Bestehende Benutzerauswahl erhalten; bei frischer Konfiguration beide aus. | `layer-toggles-core.js`; der Nutzer bestätigte mehr Stationen nach Ausschalten von Direct RX. Kein daraus abgeleiteter Empfangsdefekt. |
-| Themes / Schriften | Gelieferte Signal Light/Dark aus #685 einschließlich ihrer Fonts und Kartenschrift erhalten; andere gelieferte Paletten bleiben wählbar. | Private Signal/Signal Night/Neon-Themes und globale Inter-Overrides sind abgelöst; nur gespeicherte Theme-ID-Aliase bleiben. |
-| Karte / OSM | Kanonisches OSM-Tileziel, metrische Darstellung, einheitenbewusster Maßstab, ursprünglicher Kompass, Karten-Service-Isolierung. | OSM-URL allein garantiert keine Behebung eines browserabhängigen Zugriffsblocks. Keine erneute Schrift-/Kompass-Neugestaltung. |
+| Themes / Schriften | Gelieferte Signal Light/Dark aus #685 erhalten, mit der am 30. Dezember beschlossenen lokalen Kartenlabel-Anpassung (12 px Inter, Empfangsfarben); andere gelieferte Paletten bleiben wählbar. | Private Signal/Signal Night/Neon-Themes und globale Inter-Overrides sind abgelöst; nur gespeicherte Theme-ID-Aliase bleiben. |
+| Karte / OSM | Kanonisches OSM-Tileziel, metrische Darstellung, einheitenbewusster Maßstab, ursprünglicher Kompass, Karten-Service-Isolierung. | OSM-URL allein garantiert keine Behebung eines browserabhängigen Zugriffsblocks. Kompass unveraendert lassen; begrenzte Kartenlabel-Ausnahme vom 30. Dezember siehe unten. |
 | Weitere Defaults | Radar aus ohne unnötiges Polling; Updateprüfungen standardmäßig aus, bei Aktivierung 24-Stunden-Takt; euro.aprs2.net, Großschreibung von Rufzeichen, Buildkennung und neueste Logeinträge zuerst erhalten. | Bereits gespeicherte Bedienereinstellungen nicht mit Standardwerten überschreiben. Startup/Reload können bei aktivierten Updateprüfungen weiterhin einen Abruf auslösen. |
 | Modem / #689 | Begrenztes Warten auf abgeschlossene Wiedergabe und bestehende PTT-Fehlerbehandlung erhalten. | Quellcodeübernahme ersetzt keinen AIOC-/Funk-Hardwaretest. |
 
@@ -76,10 +76,15 @@ Keine Laufzeitdatenbank oder gespeicherte Einstellungen ungefragt aendern.
   Keine neuen Empfangsnetzfilter, Kanalzuordnungsmenues, History-Kopien oder
   MeshCom-Funktionen. Empfang, Routing, Nachrichten und gespeicherte Daten
   bleiben von dieser Darstellungsaenderung unberuehrt.
-- Status: implementiert; 620 Webtests und Web-Produktionsbuild lokal bestanden.
-  ARM64-Gesamtbuild und Auslieferung stehen noch aus. Visuelle Browserpruefung
-  lokal nicht moeglich (kein Browserbinary, Download blockiert).
+- Status: implementiert, getestet, als b4488edf gebaut und ausgeliefert.
+  Workflow 52825510748 / Job 163521764953 erfolgreich: acht Go-Pakete,
+  620 Webtests, Web-Produktionsbuild, native ARM64-Builds und identische
+  Programmversionen v0.14.14-mod-b4488edf. Artefakt 18270624649.
+  ZIP SHA-256: 0b5822a8215c16d2257edc3f12bd65976b759c42ae00bcd1c85ff7ac093a886a.
+  Visuelle Browserpruefung lokal nicht moeglich (kein Browserbinary,
+  Download blockiert); Nutzerinstallation und Sichtpruefung noch offen.
   Upstream erneut geprueft: Main bde16a17; keine neuen Aenderungen uebernommen.
+  Beide Android-Workflows bleiben disabled_manually, kein Android-Build.
   Vor dem Build die aktuelle Upstream-Pruefung und die Scope-Sperre ausfuehren.
 
 ## Fuer den darauffolgenden Build vorgemerkt (30. Dezember 2026)
