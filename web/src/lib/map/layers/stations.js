@@ -20,6 +20,7 @@
 
 import maplibregl from 'maplibre-gl';
 import { createAprsIconElement } from '../aprs-icon-element.js';
+import { updateStationLabel } from '../station-label.js';
 
 export function mountStationsLayer(map, getStations, {
   onMarkerEnter = null,
@@ -36,7 +37,7 @@ export function mountStationsLayer(map, getStations, {
     const icon = createAprsIconElement({
       table: s.symbol_table,
       symbol: s.symbol_code,
-      displayPx: 21,
+      displayPx: 22,
     });
     icon.classList.add('gw-station-icon');
     root.appendChild(icon);
@@ -51,6 +52,7 @@ export function mountStationsLayer(map, getStations, {
     const label = document.createElement('div');
     label.className = 'gw-station-label';
     label.textContent = s.callsign;
+    updateStationLabel(label, s);
     aside.appendChild(label);
 
     const temp = document.createElement('div');
@@ -103,12 +105,14 @@ export function mountStationsLayer(map, getStations, {
         // callsign label is absolutely positioned to the right of the
         // icon (see CSS in LiveMapV2.svelte) so it doesn't shift the
         // anchor point.
-        const marker = new maplibregl.Marker({ element: root, anchor: 'center' })
+        const marker = new maplibregl.Marker({ element: root, anchor: 'center', subpixelPositioning: false })
           .setLngLat([pos.lon, pos.lat])
           .addTo(map);
         markers.set(callsign, { marker });
       } else {
         entry.marker.setLngLat([pos.lon, pos.lat]);
+        // Reception may change without movement; update existing labels too.
+        updateStationLabel(entry.marker.getElement().querySelector('.gw-station-label'), s);
       }
     }
 

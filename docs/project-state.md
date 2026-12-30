@@ -76,8 +76,18 @@ Keine Laufzeitdatenbank oder gespeicherte Einstellungen ungefragt aendern.
   Keine neuen Empfangsnetzfilter, Kanalzuordnungsmenues, History-Kopien oder
   MeshCom-Funktionen. Empfang, Routing, Nachrichten und gespeicherte Daten
   bleiben von dieser Darstellungsaenderung unberuehrt.
-- Status: beauftragt, noch nicht implementiert/getestet/gebaut/ausgeliefert.
+- Status: implementiert; 620 Webtests und Web-Produktionsbuild lokal bestanden.
+  ARM64-Gesamtbuild und Auslieferung stehen noch aus. Visuelle Browserpruefung
+  lokal nicht moeglich (kein Browserbinary, Download blockiert).
+  Upstream erneut geprueft: Main bde16a17; keine neuen Aenderungen uebernommen.
   Vor dem Build die aktuelle Upstream-Pruefung und die Scope-Sperre ausfuehren.
+
+## Fuer den darauffolgenden Build vorgemerkt (30. Dezember 2026)
+
+- System Logs: abwechselnde, dezente Zeilenhintergruende zur besseren
+  Lesbarkeit. Pro vollstaendigem Logeintrag faerben, auch wenn dieser
+  mehrere sichtbare Zeilen umfasst. Bestehende Log-Level-Farben erhalten;
+  Signal Light/Dark beruecksichtigen. Nicht Teil des laufenden Kartenlabel-Builds.
 
 ## Verbindlicher Arbeitsablauf
 

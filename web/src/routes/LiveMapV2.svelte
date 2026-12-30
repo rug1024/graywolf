@@ -13,6 +13,7 @@
   import { COMPACT_LAYOUT_QUERY } from '../lib/compactLayout.js';
   import { createDataStore } from '../lib/map/data-store.svelte.js';
   import { mountStationsLayer } from '../lib/map/layers/stations.js';
+  import { MAP_LABEL_SOURCES } from '../lib/map/station-label.js';
   import { mountTrailsLayer } from '../lib/map/layers/trails.js';
   import { mountWeatherLayer } from '../lib/map/layers/weather.js';
   import { mountWindBarbsLayer } from '../lib/map/layers/wind-barbs.js';
@@ -1318,6 +1319,11 @@
   {/key}
 
   {#snippet panelBody()}
+    <div class="station-label-legend" aria-label="Station label reception colors" title="Color shows the reception of the plotted position. RF copies can take precedence over Internet copies. Other channels and own TX use a neutral label.">
+      {#each MAP_LABEL_SOURCES as source}
+        <span style:background={source.bg} style:color={source.fg}>{source.label}</span>
+      {/each}
+    </div>
     <!-- APRS: station/trail/position layers + the time-range filter. -->
     <section class="layer-section">
       <h3 class="layer-section-title">APRS</h3>
@@ -1934,28 +1940,27 @@
      Layout: the marker root keeps maplibregl's position:absolute (do NOT
      override with position:relative — that pulls the marker into document
      flow and the per-marker transform stacks all of them at the canvas
-     origin). The 21x21 icon child is the visual anchor (anchor:'center'
+     origin). The 22x22 icon child is the visual anchor (anchor:'center'
      in stations.js puts the icon center on the lat/lon). The aside column
      (callsign + temperature) is absolutely positioned to the right of the
-     icon and vertically centered, so its width doesn't shift the icon
-     off-target. align-items:flex-end right-justifies the temp chip to the
+     icon, with integer offsets so its width does not shift the icon
+     off-target and its text avoids half-pixel translation. align-items:flex-end right-justifies the temp chip to the
      callsign's right edge regardless of callsign length. */
   :global(.gw-station-marker) {
-    width: 21px;
-    height: 21px;
+    width: 22px;
+    height: 22px;
     cursor: pointer;
     pointer-events: auto;
     user-select: none;
   }
   :global(.gw-station-icon) {
-    width: 21px;
-    height: 21px;
+    width: 22px;
+    height: 22px;
   }
   :global(.gw-station-aside) {
     position: absolute;
     left: 100%;
-    top: 50%;
-    transform: translateY(-50%);
+    top: 1px;
     margin-left: 4px;
     display: flex;
     flex-direction: column;
@@ -1963,20 +1968,19 @@
     gap: 2px;
   }
   :global(.gw-station-label) {
-    padding: 0 4px;
-    line-height: 12px;
-    font-family: var(--font-mono);
-    font-size: 10px;
+    padding: 1px 5px;
+    line-height: 16px;
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 12px;
     font-weight: 600;
-    color: #ffffff;
-    background: rgba(14, 14, 14, 0.78);
+    font-synthesis: none;
+    font-variant-ligatures: none;
+    color: var(--station-label-fg, #ffffff);
+    background: var(--station-label-bg, #64748b);
     border: 1px solid rgba(255, 255, 255, 0.6);
     border-radius: 2px;
     white-space: nowrap;
-    max-width: 120px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    box-shadow: none;
   }
   /* Temperature chip: sits just below the callsign, right-justified to
      it. Filled by the weather layer. Themeable via the --map-temp-*
@@ -1986,16 +1990,32 @@
      callsign's pure white so the callsign stays the primary label. */
   :global(.gw-station-aside .wx-temp) {
     padding: 0 4px;
-    line-height: 13px;
-    font-family: var(--font-mono);
-    font-size: 10px;
+    line-height: 14px;
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 11px;
     font-weight: 600;
+    font-synthesis: none;
     color: var(--map-temp-fg, #e6edf3);
     background: var(--map-temp-bg, rgba(14, 14, 14, 0.82));
     border: 1px solid var(--map-temp-border, rgba(255, 255, 255, 0.45));
     border-radius: 2px;
     white-space: nowrap;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    box-shadow: none;
+  }
+
+  .station-label-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding-bottom: 10px;
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 11px;
+    line-height: 16px;
+  }
+  .station-label-legend span {
+    padding: 1px 5px;
+    border-radius: 2px;
+    white-space: nowrap;
   }
 
   /* Fixed-point markers: same footprint as station markers (APRS icon +

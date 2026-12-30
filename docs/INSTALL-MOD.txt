@@ -46,3 +46,16 @@ Keine Datenbank loeschen. Historische Zusatzdaten bleiben auf der Platte;
 reservierte Empfangsweg-Kopien werden nicht als doppelte Stationen geladen.
 MeshCom wird nicht weiter eingebunden. Seine fruehere KISS-Verbindung in
 der Oberflaeche deaktiviert lassen oder entfernen; LoRa-KISS unveraendert lassen.
+
+Kartenlabels in diesem Build
+---------------------------
+Rufzeichen: 12 px Inter, deckende Hintergruende und ohne Schlagschatten.
+APRS-IS: dunkelgrau mit Weiss; VHF APRS (Kanal 1): blau mit Weiss;
+LoRa APRS (Kanal 4): rosa mit Schwarz. Andere Kanaele und eigene TX-Pakete
+bleiben neutral. Die Farbe bezeichnet den Empfangsweg der dargestellten
+Position; eine RF-Kopie kann gegenueber einer Internetkopie bevorzugt bleiben.
+Legende in Map Layers, genauer Empfangsweg im Stations-Popup und Tooltip.
+Dies fuehrt keine Empfangsnetzfilter oder Karten-Kanalzuordnung wieder ein.
+Android wird nicht mehr gepflegt oder gebaut.
+Die neu gewuenschten Wechselhintergruende der System Logs sind erst fuer
+einen darauffolgenden Build vorgemerkt und hier noch nicht enthalten.

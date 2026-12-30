@@ -6,6 +6,7 @@
 
 import { esc, timeAgo, fmtLat, fmtLon, viaCls, viaText, formatWeatherRows } from './popup-helpers.js';
 import { rfReachableDespiteNonRfLatest } from './rf-only-core.js';
+import { stationLabelReception } from './station-label.js';
 import { unitsState } from '../settings/units-store.svelte.js';
 import { formatSpeed, formatAltitude } from '../settings/units.js';
 
@@ -41,6 +42,7 @@ export function renderStationPopupHTML(s, { hasStation = null } = {}) {
   }
 
   html += `<div class="stn-sub">${ago} &middot; Ch ${s.channel}</div>`;
+  html += `<div class="stn-sub">Plotted position: ${esc(stationLabelReception(s).description)}</div>`;
   html += `<div class="stn-sep"></div>`;
   html += `<div class="stn-coords">${fmtLat(pos.lat)} ${fmtLon(pos.lon)}</div>`;
 
