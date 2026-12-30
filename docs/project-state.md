@@ -1,6 +1,6 @@
 # Graywolf: verbindliche Projektakte
 
-Stand: 29. Dezember 2026. Vor jeder Arbeit vollstaendig lesen.
+Stand: 30. Dezember 2026. Vor jeder Arbeit vollstaendig lesen.
 Diese Datei beschreibt den aktuellen Beschlussstand. Fruehere AGENTS-,
 Fork- und Android-Notizen gelten nur, soweit sie hier nicht abgeloest sind.
 Eine aktuelle ausdrueckliche Nutzeraenderung wird zuerst hier eingetragen.
@@ -56,6 +56,28 @@ Keine Laufzeitdatenbank oder gespeicherte Einstellungen ungefragt aendern.
 | Karte / OSM | Kanonisches OSM-Tileziel, metrische Darstellung, einheitenbewusster Maßstab, ursprünglicher Kompass, Karten-Service-Isolierung. | OSM-URL allein garantiert keine Behebung eines browserabhängigen Zugriffsblocks. Keine erneute Schrift-/Kompass-Neugestaltung. |
 | Weitere Defaults | Radar aus ohne unnötiges Polling; Updateprüfungen standardmäßig aus, bei Aktivierung 24-Stunden-Takt; euro.aprs2.net, Großschreibung von Rufzeichen, Buildkennung und neueste Logeinträge zuerst erhalten. | Bereits gespeicherte Bedienereinstellungen nicht mit Standardwerten überschreiben. Startup/Reload können bei aktivierten Updateprüfungen weiterhin einen Abruf auslösen. |
 | Modem / #689 | Begrenztes Warten auf abgeschlossene Wiedergabe und bestehende PTT-Fehlerbehandlung erhalten. | Quellcodeübernahme ersetzt keinen AIOC-/Funk-Hardwaretest. |
+
+## Kartenlabels: beschlossene Farben und geplanter Build (30. Dezember 2026)
+
+- Bestaetigt: APRS-IS dunkelgrau `#374151` mit weisser Schrift,
+  VHF APRS blau `#0057B8` mit weisser Schrift, LoRa APRS rosa `#F9A8D4`
+  mit schwarzer Schrift. Orange und Gelb sind ausdruecklich verworfen.
+- Der Nutzer hat den Serverbuild jetzt ausdruecklich beauftragt; Android
+  bleibt eingestellt. Die besprochene Kartenlabel-Verbesserung umfasst
+  12 px Inter mit Gewicht 600, deckende Hintergruende und schaerfere
+  Positionierung. Dies ersetzt nur fuer Kartenlabels die fruehere Vorgabe,
+  die gelieferte Kartenschrift unveraendert zu lassen. Kein globaler Inter-Eingriff.
+- Die Farbe bezeichnet den Empfangsweg der dargestellten Position:
+  APRS-IS oder vorhandener Funkkanal (VHF 1, LoRa 4). Nicht aus Rufzeichen,
+  SSID, TOCALL oder einer LoRa-Erwaehnung auf den Empfangsweg schliessen.
+  Unbekannte Kanaele neutral lassen; eigene TX-Pakete nicht als RX ausgeben.
+- Bestehende Bevorzugung der RF-Kopie fuer dieselbe Position beibehalten;
+  gleichrangige RF-Kopien behalten die vorhandene Juengster-gewinnt-Regel.
+  Keine neuen Empfangsnetzfilter, Kanalzuordnungsmenues, History-Kopien oder
+  MeshCom-Funktionen. Empfang, Routing, Nachrichten und gespeicherte Daten
+  bleiben von dieser Darstellungsaenderung unberuehrt.
+- Status: beauftragt, noch nicht implementiert/getestet/gebaut/ausgeliefert.
+  Vor dem Build die aktuelle Upstream-Pruefung und die Scope-Sperre ausfuehren.
 
 ## Verbindlicher Arbeitsablauf
 
