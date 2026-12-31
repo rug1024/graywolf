@@ -139,6 +139,20 @@ Keine Laufzeitdatenbank oder gespeicherte Einstellungen ungefragt aendern.
 - Vorgemerkte Funktionen nicht als bereits enthalten ausgeben. Die bestehende
   Lizenz und Urheberangabe bleiben erhalten. Entwurf noch nicht bestaetigt.
 
+## Kartenschrift nur in Signal-Themes (31. Dezember 2026)
+
+- Neue ausdrueckliche Vorgabe: Die aktuell verwendete Inter-Kartenschrift
+  soll ausschliesslich in Signal Light und Signal Dark verwendet werden.
+  Andere Themes erhalten wieder ihre jeweilige Kartenschrift aus den
+  vorhandenen Theme-Tokens (bisher var(--font-mono)).
+- Dies begrenzt die am 30. Dezember global in LiveMapV2 gesetzte Inter-
+  Kartenlabel-Regel. Rufzeichenlabels und zugehoerige Temperaturchips
+  konsistent nach dem aktiven Theme behandeln; keine globale UI-Schrift aendern.
+- Empfangsfarben Grau/Blau/Rosa bleiben davon unabhaengig erhalten.
+  Die bereits gewuenschte Verkleinerung der Labels bleibt vorgemerkt.
+- Nur als Vorgabe dokumentiert; CSS-Umsetzung und neuer Build noch ausstehend.
+  Kein Buildauftrag durch diese Rueckfrage.
+
 ## Verbindlicher Arbeitsablauf
 
 1. Zu Beginn diese Projektakte und AGENTS.md lesen. Nicht aus einer
