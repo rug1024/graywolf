@@ -188,7 +188,10 @@
     font-size: var(--text-xs, 12px);
     line-height: 1.5;
   }
-  .log-line { white-space: pre-wrap; word-break: break-word; }
+  .log-line { white-space: pre-wrap; word-break: break-word; padding: 2px 6px; }
+  .log-line:nth-child(even) {
+    background: color-mix(in srgb, var(--text-primary, #888) 6%, transparent);
+  }
   .ts { color: var(--color-text-dim); margin-right: 8px; }
   .lvl { margin-right: 8px; font-weight: 600; }
   .lvl-error { color: #ff6b6b; }

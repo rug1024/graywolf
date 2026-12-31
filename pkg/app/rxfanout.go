@@ -128,11 +128,14 @@ func (a *App) dispatchRxFrame(ctx context.Context, item rxFanoutItem, aprsSubmit
 	// broadcast, digipeater, iGate, station-cache or packet-log consumer.
 	// Decode errors still follow the existing raw-monitor behaviour.
 	f, err := ax25.Decode(rf.Data)
-	if err == nil && aprs.IsDAPNETFrame(f) {
+	if err == nil && a.store.ReceivePolicy().DropFrame(f) {
 		return
 	}
 
-	a.kissMgr.BroadcastFromChannel(rf.Channel, rf.Data, skipID, skip)
+	observeOnly := err == nil && aprs.IsDAPNETFrame(f)
+	if !observeOnly {
+		a.kissMgr.BroadcastFromChannel(rf.Channel, rf.Data, skipID, skip)
+	}
 
 	// Per-packet audio level comes from the soundcard demodulator only.
 	// Hardware KISS-TNC frames arrive already demodulated, so they carry no
@@ -145,7 +148,7 @@ func (a *App) dispatchRxFrame(ctx context.Context, item rxFanoutItem, aprsSubmit
 	// Raw KISS clients (e.g. Xastir) do their own decoding and want every
 	// frame, including ones graywolf itself fails to decode — so this must
 	// run before the decode early-return below, not after it.
-	if srv := a.currentAgwServer(); srv != nil {
+	if srv := a.currentAgwServer(); srv != nil && !observeOnly {
 		srv.BroadcastRawKISS(rf.Channel, rf.Data)
 	}
 
@@ -182,10 +185,13 @@ func (a *App) dispatchRxFrame(ctx context.Context, item rxFanoutItem, aprsSubmit
 	}
 
 	if f.IsUI() {
-		if srv := a.currentAgwServer(); srv != nil {
+		if srv := a.currentAgwServer(); srv != nil && !observeOnly {
 			srv.BroadcastMonitoredUI(rf.Channel, f)
 		}
-		a.digi.Handle(ctx, rf.Channel, f, src)
+		// Observation mode is local only: never digipeat DAPNET traffic.
+		if !observeOnly {
+			a.digi.Handle(ctx, rf.Channel, f, src)
+		}
 		if pkt, err := aprs.Parse(f); err == nil && pkt != nil {
 			pkt.Channel = int(rf.Channel)
 			pkt.Direction = aprs.DirectionRF
@@ -200,10 +206,10 @@ func (a *App) dispatchRxFrame(ctx context.Context, item rxFanoutItem, aprsSubmit
 			// either way so action senders remain visible in the
 			// heard-station table.
 			consumed := false
-			if a.actions != nil {
+			if a.actions != nil && !observeOnly {
 				consumed = a.actions.Classifier().Classify(ctx, pkt)
 			}
-			if !consumed {
+			if !consumed && !observeOnly {
 				aprsSubmit.submit(pkt)
 			}
 			if entries := stationcache.ExtractEntry(pkt, logSource, "RX", rf.Channel); len(entries) > 0 {

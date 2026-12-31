@@ -40,6 +40,45 @@
     <p class="about-copyright">&copy; 2026 Chris Snell, NW5W</p>
   </section>
 
+  <section class="about-section mod-overview" aria-labelledby="mod-heading">
+    <h2 id="mod-heading" class="about-section-heading">graywolf <span class="mod-name">MOD</span></h2>
+    <p>Diese Server-Version ergänzt Graywolf um Anpassungen für den lokalen APRS-Betrieb.
+      Grundlage ist <a href="https://github.com/chrissnell/graywolf" target="_blank" rel="noopener">Graywolf von Chris Snell</a>.
+      Änderungen und Quellcode: <a href="https://github.com/rug1024/graywolf/tree/rollback-map-networks-2026-12-29" target="_blank" rel="noopener">rug1024/graywolf</a>.</p>
+    <details open>
+      <summary>Änderungen in dieser Mod-Version</summary>
+      <ul>
+        <li><strong>iGate:</strong> RF→IS-Hauptschalter mit passender Statusanzeige, Erhalt der Digipeater-Markierung *, Behandlung von CR/LF nur für die Internet-Ausgabe sowie angepasste Erreichbarkeits- und qAR/qAO-Prüfungen.</li>
+        <li><strong>Nachrichten:</strong> vollständige Empfangskanalnamen, passende Kanalwahl für Antworten und ACKs sowie explizite Auswahl des Sendekanals.</li>
+        <li><strong>Individueller Funkpfad:</strong> je Unterhaltung direkt, WIDE-Pfad, konkreter Digipeater oder eigener Pfad; optional NOGATE bzw. RFONLY. Gespeicherte Einstellungen gelten auch für automatische ACKs. „RF only“ wählt den Transport; RFONLY ist ein Marker im Funkpfad. Marker fordern fremde iGates auf, nicht ins Internet weiterzuleiten, garantieren dies aber nicht.</li>
+        <li><strong>Logs:</strong> Paketsuche vor dem Trefferlimit, vollständige Tags und Kanalnamen, lokale Zeit, kompakte Entfernungen und wechselnde Hintergründe je System-Logeintrag.</li>
+        <li><strong>Karte und Dashboard:</strong> kleinere, klarere Rufzeichenlabels mit Empfangsfarben für die dargestellte Position: APRS-IS grau, VHF blau, LoRa rosa; andere Kanäle und eigene TX neutral. Inter-Kartenschrift nur in Signal Light/Dark. Maidenhead-Locator aus den eigenen Koordinaten.</li>
+        <li><strong>Vorgaben:</strong> metrische Einheiten, kanonisches OSM-Tileziel, Radar und Updateprüfung anfangs aus; aktivierte Updateprüfungen im 24-Stunden-Takt. Gespeicherte Bedienereinstellungen bleiben erhalten.</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Sperrfunktionen und ihre Wirkung</summary>
+      <ul>
+        <li><strong>General → Receive filters:</strong> DAPNET/POCSAG-Filter schaltbar, standardmäßig ein. Aus erlaubt lokale Beobachtung neuer Inhalte; automatische Weiterleitung, Digi-Wiederholung und Antworten bleiben dafür gesperrt.</li>
+        <li><strong>APRS-Stationen ignorieren:</strong> separate, standardmäßig ausgeschaltete Eingangssperre für Funk/KISS und APRS-IS. Wirkt vor Weiterleitung, Nachrichten, ACKs, Cache und Paketlog; prüft auch den inneren Third-Party-Absender. Bereits gespeicherte Karten-/Logeinträge werden ausgeblendet und nicht gelöscht.</li>
+        <li><strong>RF→IS-Ausschlüsse:</strong> verhindern nur den Internet-Uplink dieser Quellen; direkt gehörte Stationen bleiben für die unabhängige Rückstreckenprüfung erfasst.</li>
+        <li><strong>Bestehende Nachrichtensperre:</strong> verwirft eingehende Nachrichten vor Inbox und Auto-ACK. Sie ist keine globale Stations- oder Kartensperre. Die vorhandene Digipeater-Sperre betrifft Digi-Weitergabe.</li>
+        <li>Bei Rufzeichenlisten sperrt ein Basisrufzeichen alle SSIDs, ein Rufzeichen mit SSID nur diese Station. Ein Call lediglich im Digi-Pfad wird durch die neue Eingangsliste nicht gesperrt. DAPNET-Filter aus hebt eine aktive Stationssperre nicht auf.</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Übernommene Community-Beiträge</summary>
+      <p>Zusätzlich sind Beiträge aus den offenen Upstream-PRs
+        <a href="https://github.com/chrissnell/graywolf/pull/612">#612</a> (deaktivierte Beacons),
+        <a href="https://github.com/chrissnell/graywolf/pull/662">#662</a> (KISS-Auswahl/Reconnect),
+        <a href="https://github.com/chrissnell/graywolf/pull/685">#685</a> (Signal-Themes),
+        <a href="https://github.com/chrissnell/graywolf/pull/686">#686</a> (Paketlog-Darstellung),
+        <a href="https://github.com/chrissnell/graywolf/pull/689">#689</a> (Modem-Wiedergabe/PTT) und
+        <a href="https://github.com/chrissnell/graywolf/pull/713">#713</a> (Abstand wiederholter Auto-ACKs, an die Mod-Pfade angepasst) integriert.
+        Die verlinkten Beiträge nennen die jeweiligen Urheber. Signal Light/Dark sind Community-Themes und keine eigene Theme-Entwicklung.</p>
+    </details>
+  </section>
+
   <blockquote class="about-quote">
     <p>
       "And behold, I tell you these things that ye may learn wisdom; that ye may learn
@@ -96,6 +135,14 @@
 </div>
 
 <style>
+  .mod-overview { padding: 16px; background: var(--bg-secondary); border: 1px solid var(--border-color); border-left: 4px solid var(--accent); border-radius: var(--radius, 6px); font-size: 13px; line-height: 1.55; }
+  .mod-name { color: #e02020; font-style: italic; }
+  .mod-overview p { margin: 8px 0; }
+  .mod-overview a { color: var(--accent); }
+  .mod-overview details { margin-top: 12px; }
+  .mod-overview summary { cursor: pointer; font-weight: 600; }
+  .mod-overview ul { padding-left: 20px; margin: 8px 0; }
+  .mod-overview li { margin-bottom: 8px; }
   .about-content {
     max-width: 560px;
   }

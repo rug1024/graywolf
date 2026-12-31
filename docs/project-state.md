@@ -245,6 +245,38 @@ Keine Laufzeitdatenbank oder gespeicherte Einstellungen ungefragt aendern.
 - Status: im Quellcode umgesetzt; Svelte-Syntax und genau ein Anlagebutton
   je Bereich geprueft. Kein Laufzeittest, kein Build und keine Auslieferung.
 
+## Serverbuild freigegeben (31. Dezember 2026)
+
+- Ausdruecklicher Nutzerauftrag: Build mit allen gesammelten Punkten starten.
+  Die bisherigen Sammel-/Build-Sperren fuer diese Punkte sind damit abgeloest.
+- Ausgangspunkt: 77c158fb, aktiver Serverzweig unveraendert. Umsetzen und
+  pruefen: kleinere Kartenlabels, Inter nur Signal Light/Dark, System-Log-
+  Wechselhintergruende, Brush-Logo Variante 1, About-Mod-Uebersicht samt
+  Sperrfunktionen/Nachrichtenpfaden, beide Empfangsfilter unter General,
+  Dashboard-Locator und bereits korrigierte doppelte Actions-Buttons.
+- WLAN-Anbindung IC-705 ausdruecklich verworfen. Beacon-Pfad aendert der
+  Nutzer selbst auf leer; keine Konfigurations-/Beacon-Standardaenderung.
+- Android und MeshCom bleiben eingestellt. Bestehende Funk-/KISS-/Routing-
+  Funktionen und Einstellungen bleiben erhalten. Nur Linux ARM64 ausliefern,
+  mit Installationsanleitung als TXT und Pruefsummen.
+- Upstream vor Beginn geprueft: Main bde16a17, letzte Aktivitaeten #721/#720,
+  #719/#718 unveraendert. Keine weiteren unselektierten PRs integrieren.
+- Status: gesammelt beschlossene Aenderungen implementiert. Lokal bestanden:
+  Go-Regressionen in zehn Paketen (einschliesslich configstore/packetlog),
+  621 Webtests, Web-Produktionsbuild und gezielte Race-Pruefung in fuenf
+  Paketen. Browserpruefung mit Mock-API: Anlagebuttons/Modal, Filterspeichern,
+  Locator, Logo, Log-Wechselhintergruende, About, Entfernen alter Marker/
+  Trails bei Filterwechsel und 11-px-Schrift nur in Signal Light/Dark.
+  Kein Funk-/Hardwaretest und noch kein ausgelieferter neuer Build.
+- Umsetzung der Empfangsfilter: additive eigene Konfiguration; Vorgaben
+  DAPNET ein und globale Stationssperre aus mit leerer Liste. Atomare
+  Laufzeit-Snapshots vermeiden Datenbankabfragen je Paket und Neustarts der
+  Schnittstellen. DAPNET-Beobachtung bleibt lokal, auch kein KISS-/AGW-
+  Broadcast und keine automatische Antwort. Vorhandene History bleibt.
+- Beim Installieren sind deshalb keine bestehenden Rufzeichenlisten
+  automatisch in die neue globale Eingangsliste uebernommen. Die bisherige
+  Nachrichtensperre bleibt bewusst auf Nachrichten begrenzt.
+
 ## Verbindlicher Arbeitsablauf
 
 1. Zu Beginn diese Projektakte und AGENTS.md lesen. Nicht aus einer

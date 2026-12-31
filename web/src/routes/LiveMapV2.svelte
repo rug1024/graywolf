@@ -1967,11 +1967,15 @@
     align-items: flex-end;
     gap: 2px;
   }
+  :global(html[data-theme="signal-light"]),
+  :global(html[data-theme="signal-dark"]) {
+    --station-map-font: 'Inter', system-ui, sans-serif;
+  }
   :global(.gw-station-label) {
-    padding: 1px 5px;
-    line-height: 16px;
-    font-family: 'Inter', system-ui, sans-serif;
-    font-size: 12px;
+    padding: 0 4px;
+    line-height: 14px;
+    font-family: var(--station-map-font, var(--font-mono, monospace));
+    font-size: 11px;
     font-weight: 600;
     font-synthesis: none;
     font-variant-ligatures: none;
@@ -1991,7 +1995,7 @@
   :global(.gw-station-aside .wx-temp) {
     padding: 0 4px;
     line-height: 14px;
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: var(--station-map-font, var(--font-mono, monospace));
     font-size: 11px;
     font-weight: 600;
     font-synthesis: none;
@@ -2008,7 +2012,7 @@
     flex-wrap: wrap;
     gap: 4px;
     padding-bottom: 10px;
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: var(--station-map-font, var(--font-mono, monospace));
     font-size: 11px;
     line-height: 16px;
   }

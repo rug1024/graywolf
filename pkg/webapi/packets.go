@@ -104,7 +104,38 @@ func listPackets(srv *Server, log *packetlog.Log, posCache gps.PositionCache) ht
 			}
 			f.Limit = n
 		}
+		var policy *aprs.ReceivePolicy
+		if srv != nil && srv.store != nil {
+			policy = srv.store.ReceivePolicy().Snapshot()
+		}
+		limit := f.Limit
+		if policy != nil {
+			f.Limit = 0
+		}
 		entries := log.Query(f)
+		if policy != nil {
+			visible := make([]packetlog.Entry, 0, len(entries))
+			for _, e := range entries {
+				if policy.IgnoredPacket(e.Decoded) {
+					continue
+				}
+				if header, _, ok := strings.Cut(e.Display, ":"); ok {
+					if source, _, ok := strings.Cut(header, ">"); ok && policy.IgnoredCall(source) {
+						continue
+					}
+				}
+				if policy.FilterDAPNET() {
+					if _, info, ok := strings.Cut(e.Display, ":"); ok && aprs.IsDAPNETTraffic([]byte(info)) {
+						continue
+					}
+				}
+				visible = append(visible, e)
+			}
+			if limit > 0 && len(visible) > limit {
+				visible = visible[len(visible)-limit:]
+			}
+			entries = visible
+		}
 
 		// Resolve channel IDs to display names once per request. The channels
 		// table is tiny, so a single ListChannels query is negligible next to

@@ -49,7 +49,8 @@ der Oberflaeche deaktiviert lassen oder entfernen; LoRa-KISS unveraendert lassen
 
 Kartenlabels in diesem Build
 ---------------------------
-Rufzeichen: 12 px Inter, deckende Hintergruende und ohne Schlagschatten.
+Rufzeichen: kompakte 11 px, deckende Hintergruende und ohne Schlagschatten.
+Inter nur in Signal Light/Dark; andere Themes behalten ihre Kartenschrift.
 APRS-IS: dunkelgrau mit Weiss; VHF APRS (Kanal 1): blau mit Weiss;
 LoRa APRS (Kanal 4): rosa mit Schwarz. Andere Kanaele und eigene TX-Pakete
 bleiben neutral. Die Farbe bezeichnet den Empfangsweg der dargestellten
@@ -57,5 +58,30 @@ Position; eine RF-Kopie kann gegenueber einer Internetkopie bevorzugt bleiben.
 Legende in Map Layers, genauer Empfangsweg im Stations-Popup und Tooltip.
 Dies fuehrt keine Empfangsnetzfilter oder Karten-Kanalzuordnung wieder ein.
 Android wird nicht mehr gepflegt oder gebaut.
-Die neu gewuenschten Wechselhintergruende der System Logs sind erst fuer
-einen darauffolgenden Build vorgemerkt und hier noch nicht enthalten.
+Weitere Aenderungen in diesem Build
+----------------------------------
+System Logs mit wechselnden Hintergruenden je ganzem Logeintrag.
+Maidenhead-Locator bei der Dashboard-Position, rotes Brush-MOD-Logo,
+Mod-Uebersicht samt Sperrfunktionen auf About und je ein Anlagebutton
+fuer Actions / OTP Credentials.
+
+Unter General: Receive filters
+-----------------------------
+DAPNET / POCSAG ausfiltern ist standardmaessig EIN. Zum lokalen Beobachten
+abschalten und Save receive filters waehlen. Neue Inhalte erscheinen dann
+lokal; automatische Weiterleitung, Digi-Wiederholung und Antworten bleiben
+fuer diese Inhalte gesperrt. Die Worterkennung kann auch normale Nachrichten
+mit den Woertern DAPNET oder POCSAG treffen.
+
+Ignore APRS stations ist standardmaessig AUS, mit eigener leerer Liste.
+Ein Basisrufzeichen sperrt alle SSIDs; CALL-7 nur diese einzelne Station.
+Wirkt fuer Funk/KISS und APRS-IS, auch fuer den inneren Third-Party-Absender,
+vor Nachrichten/ACKs, Cache, Paketlog und Weiterleitung. Alte Karten-/Logdaten
+werden ausgeblendet und nicht geloescht. Ausschalten stellt keine zuvor
+verworfenen Pakete wieder her. Die Nachrichtensperrliste bleibt unabhaengig;
+es werden keine bestehenden Sperrlisten automatisch uebernommen.
+Gespeicherte Filter wirken ohne Neustart. Karten anderer Browser folgen
+bei ihrer naechsten Aktualisierung.
+
+WLAN fuer den IC-705 wurde nicht integriert. Beacon-Pfade und vorhandene
+Funk-/KISS-Einstellungen werden durch dieses Update nicht umgestellt.

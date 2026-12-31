@@ -8,6 +8,7 @@
   import { updates } from '../lib/updatesStore.svelte.js';
   import { Platform } from '../lib/platform.js';
   import logoUrl from '../assets/graywolf.svg';
+  import modBrushUrl from '../assets/mod-brush.png';
 
   // Surfaces deferred or unsupported on Android. Hidden from the
   // sidebar so operators don't tap into a non-functional surface:
@@ -337,7 +338,7 @@
   <div class="sidebar-header">
     <a href="/" use:link class="logo-link" aria-label="Dashboard">
       <img src={logoUrl} alt="" class="logo-img" />
-      <h1 class="logo">graywolf</h1>
+      <div class="brand-stack"><h1 class="logo">graywolf</h1><img src={modBrushUrl} alt="MOD" class="mod-mark" /></div>
     </a>
   </div>
   <div class="nav-main">{@render mainNavItems()}</div>
@@ -350,7 +351,7 @@
 <header class="top-bar" aria-label="App bar">
   <a href="/" use:link class="top-bar-brand" aria-label="Dashboard">
     <img src={logoUrl} alt="" class="top-bar-logo" />
-    <span class="top-bar-wordmark">graywolf</span>
+    <span class="brand-stack"><span class="top-bar-wordmark">graywolf</span><img src={modBrushUrl} alt="MOD" class="mod-mark mobile-mod" /></span>
   </a>
 
   <a
@@ -505,7 +506,7 @@
       onclick={onNavClick}
     >
       <img src={logoUrl} alt="" class="drawer-brand-logo" />
-      <span class="drawer-brand-wordmark">graywolf</span>
+      <span class="brand-stack"><span class="drawer-brand-wordmark">graywolf</span><img src={modBrushUrl} alt="MOD" class="mod-mark" /></span>
     </a>
     <Drawer.Close aria-label="Close menu">
       <svg
@@ -555,18 +556,21 @@
 
   .logo-link {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
     gap: 8px;
     text-decoration: none;
   }
 
   .logo-img {
-    width: 64px;
-    height: 64px;
+    width: 44px;
+    height: 44px;
     display: block;
   }
 
+  .brand-stack { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.05; }
+  .mod-mark { display: block; width: 64px; height: 29px; object-fit: contain; }
+  .mobile-mod { width: 42px; height: 19px; }
   .logo {
     font-size: 18px;
     font-weight: 700;

@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/chrissnell/graywolf/pkg/aprs"
 	"github.com/chrissnell/graywolf/pkg/stationcache"
 )
 
@@ -130,8 +131,11 @@ type WeatherDTO struct {
 // constants in pkg/webapi/docs/op_ids.go; `make docs-lint` enforces the
 // correspondence.
 func RegisterStations(srv *Server, mux *http.ServeMux, cache StationCache) {
-	_ = srv // kept in signature for consistency with other RegisterXxx
-	mux.HandleFunc("GET /api/stations", listStations(cache))
+	var policy *aprs.ReceivePolicy
+	if srv != nil && srv.store != nil {
+		policy = srv.store.ReceivePolicy()
+	}
+	mux.HandleFunc("GET /api/stations", listStations(cache, policy))
 }
 
 // listStations returns APRS stations whose most-recent fix falls inside
@@ -155,9 +159,13 @@ func RegisterStations(srv *Server, mux *http.ServeMux, cache StationCache) {
 // @Failure  400 {object} webtypes.ErrorResponse
 // @Security CookieAuth
 // @Router   /stations [get]
-func listStations(cache StationCache) http.HandlerFunc {
+func listStations(cache StationCache, policies ...*aprs.ReceivePolicy) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query()
+		var policy *aprs.ReceivePolicy
+		if len(policies) > 0 && policies[0] != nil {
+			policy = policies[0].Snapshot()
+		}
 
 		// bbox (required)
 		bbox, err := parseBBox(q.Get("bbox"))
@@ -203,6 +211,15 @@ func listStations(cache StationCache) http.HandlerFunc {
 		// ETag short-circuit
 		gen := cache.Gen()
 		etag := fmt.Sprintf(`"g%d"`, gen)
+		if policy != nil {
+			revision := strconv.FormatUint(policy.Revision(), 10)
+			etag = fmt.Sprintf(`"g%d-r%s"`, gen, revision)
+			w.Header().Set("X-Receive-Filter-Revision", revision)
+			if q.Get("filter_revision") != revision {
+				isDelta = false
+				w.Header().Set("X-Station-Snapshot", "full")
+			}
+		}
 		if r.Header.Get("If-None-Match") == etag {
 			w.Header().Set("ETag", etag)
 			w.WriteHeader(http.StatusNotModified)
@@ -211,6 +228,20 @@ func listStations(cache StationCache) http.HandlerFunc {
 
 		// Query cache
 		stations := cache.QueryBBox(bbox, timerange)
+		if policy != nil {
+			visible := make([]stationcache.Station, 0, len(stations))
+			for _, st := range stations {
+				source := st.Callsign
+				if st.IsObject {
+					source = st.Source
+				}
+				if policy.IgnoredCall(source) || (policy.FilterDAPNET() && aprs.IsDAPNETTraffic([]byte(st.Comment))) {
+					continue
+				}
+				visible = append(visible, st)
+			}
+			stations = visible
+		}
 
 		// Filter by since (>= semantics)
 		if isDelta {

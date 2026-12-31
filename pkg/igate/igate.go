@@ -111,6 +111,8 @@ type Config struct {
 	ServerFilter string
 	// RFToISBlocklist is a user-defined source denylist (base calls or specific SSIDs).
 	RFToISBlocklist string
+	// ReceivePolicy is shared with RF ingress and updated without a reconnect.
+	ReceivePolicy *aprs.ReceivePolicy
 	// SoftwareName and SoftwareVersion appear in the login banner.
 	SoftwareName    string
 	SoftwareVersion string
@@ -494,7 +496,8 @@ func (ig *Igate) handleISLine(line string) {
 	}
 	// Drop DAPNET before the packet-log hook, station cache, messages
 	// router, IS→RF governor and all other local IS consumers.
-	if aprs.IsDAPNETFrame(frame) {
+	policy := ig.cfg.ReceivePolicy.Snapshot()
+	if policy.DropFrame(frame) {
 		return
 	}
 	// Decode just enough to evaluate rules (filter engine reads
@@ -514,6 +517,11 @@ func (ig *Igate) handleISLine(line string) {
 	// below, which only govern RF transmission.
 	if ig.cfg.IsRxHook != nil {
 		ig.cfg.IsRxHook(pkt, line)
+	}
+	// Disabling the display filter must never enable an Internet-to-RF
+	// DAPNET downlink. The independent RF-to-IS checks remain in place.
+	if aprs.IsDAPNETFrame(frame) {
+		return
 	}
 	// Policy gate: messages follow the APRS iGate spec (heard-direct
 	// addressee); non-messages require only loop prevention so the

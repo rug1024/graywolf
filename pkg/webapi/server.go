@@ -323,6 +323,7 @@ func (s *Server) RegisterRoutes(mux *http.ServeMux) {
 	s.registerTacticals(mux)
 	s.registerUpdates(mux)
 	s.registerUnits(mux)
+	s.registerReceiveFilters(mux)
 	s.registerTheme(mux)
 	s.registerMaps(mux)
 	s.registerCatalog(mux)

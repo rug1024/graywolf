@@ -17,7 +17,8 @@ import (
 
 // Store wraps a *gorm.DB with typed helpers for graywolf's tables.
 type Store struct {
-	db *gorm.DB
+	db             *gorm.DB
+	receiveFilters receiveFilterState
 }
 
 // Open opens (or creates) the SQLite database at path.
@@ -82,6 +83,11 @@ func openDSN(dsn string) (*Store, error) {
 	if err := s.Migrate(); err != nil {
 		return nil, err
 	}
+	filters, err := s.GetReceiveFilters(context.Background())
+	if err != nil {
+		return nil, fmt.Errorf("load receive filters: %w", err)
+	}
+	s.receiveFilters.policy.Replace(filters)
 	return s, nil
 }
 
@@ -168,6 +174,7 @@ func (s *Store) Migrate() error {
 		&StationConfig{},
 		&UpdatesConfig{},
 		&UnitsConfig{},
+		&ReceiveFiltersConfig{},
 		&ThemeConfig{},
 		&MapsConfig{},
 		&MapsDownload{},

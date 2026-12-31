@@ -888,6 +888,7 @@ func (a *App) buildIgateInstance(ctx context.Context, igCfg *configstore.IGateCo
 		StationCallsign: stationCall,
 		ServerFilter:    composedFilter,
 		RFToISBlocklist: igCfg.RFToISBlocklist,
+		ReceivePolicy:   a.store.ReceivePolicy(),
 		SoftwareName:    igCfg.SoftwareName,
 		SoftwareVersion: igCfg.SoftwareVersion,
 		Rules:           rules,
@@ -983,6 +984,10 @@ func (a *App) onIGateIsRxPacket(pkt *aprs.DecodedAPRSPacket, line string) {
 	// distinguish APRS-IS arrivals from RF receptions.
 	if entries := stationcache.ExtractEntry(pkt, "igate-is", "IS", uint32(pkt.Channel)); len(entries) > 0 {
 		a.stationCache.Update(entries)
+	}
+	// DAPNET observation is local only, including no message ACK or action.
+	if colon := strings.IndexByte(line, ':'); colon >= 0 && aprs.IsDAPNETTraffic([]byte(line[colon+1:])) {
+		return
 	}
 	// Actions classifier first: divert "@@"-prefixed messages
 	// addressed to our trigger surface into the Actions runner before

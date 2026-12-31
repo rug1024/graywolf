@@ -12,6 +12,7 @@
     setKeepRunningInBackground,
   } from '../lib/androidBridge.js';
   import PageHeader from '../components/PageHeader.svelte';
+  import ReceiveFilters from '../components/ReceiveFilters.svelte';
 
   const themeOptions = THEMES.map((t) => ({ value: t.id, label: t.name }));
   let keepRunningInBackground = $state(true);
@@ -92,6 +93,8 @@
     </p>
   </Box>
 {/if}
+
+<ReceiveFilters />
 
 <Box title="Updates">
   <Toggle

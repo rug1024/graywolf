@@ -1,4 +1,5 @@
 <script>
+  import { positionLocator } from '../lib/dashboardLocator.js';
   import { isSignalTheme } from '../lib/themes/registry.js';
   import { themeState } from '../lib/settings/theme-store.svelte.js';
   import { hasNativeInput, channelAudioPeak, dashboardBeacons, kissChannelStatus, audioMeterPercent, AUDIO_METER_TICKS } from '../lib/dashboardPresentation.js';
@@ -393,6 +394,7 @@
   <div class="stat-card gps-card">
     {#if position?.valid}
       <span class="stat-value gps-value">{formatCoord(position.lat, 'N', 'S')}, {formatCoord(position.lon, 'E', 'W')}</span>
+      {#if positionLocator(position)}<span class="position-locator">{positionLocator(position)}</span>{/if}
       <span class="stat-label">
         {position.source === 'gps' ? 'GPS' : 'Fixed Position'}
         {#if position.has_alt} &middot; {formatAltitude(position.alt_m)}{/if}
@@ -426,6 +428,7 @@
 </div>
 
 <style>
+  .position-locator { font-size: 13px; font-weight: 600; letter-spacing: 0.06em; color: var(--text-secondary); }
   .channel-gates { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--color-border); padding-top: 10px; font-size: var(--text-xs); }
   .channel-gate { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 14px; }
   .gate-state { color: var(--color-text-muted); }

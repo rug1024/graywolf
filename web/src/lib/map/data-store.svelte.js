@@ -63,6 +63,7 @@ export function createDataStore() {
   // --- Non-reactive internals ---
   let bbox = null;                       // { swLat, swLon, neLat, neLon } | null
   let etag = null;                       // last response ETag, used in If-None-Match
+  let filterRevision = null;             // server receive-policy snapshot
   let sinceCursor = null;                // RFC3339Nano string of newest last_heard seen
   let timer = null;                      // setTimeout handle
   let inFlight = false;                  // dedupe overlapping /api/stations fetches
@@ -151,6 +152,7 @@ export function createDataStore() {
       params.set('timerange', String(Math.floor(timerangeMs / 1000)));
       params.set('include', 'weather');
       if (sinceCursor) params.set('since', sinceCursor);
+      if (filterRevision !== null) params.set('filter_revision', filterRevision);
 
       const headers = {};
       if (etag) headers['If-None-Match'] = etag;
@@ -182,9 +184,17 @@ export function createDataStore() {
         throw new Error(`HTTP ${res.status}`);
       }
 
-      const isDelta = sinceCursor !== null;
+      const replaceSnapshot = res.headers.get('X-Station-Snapshot') === 'full';
+      const isDelta = sinceCursor !== null && !replaceSnapshot;
       const body = await res.json();
       etag = res.headers.get('ETag');
+      filterRevision = res.headers.get('X-Receive-Filter-Revision');
+      if (replaceSnapshot) {
+        stations.clear();
+        trails.clear();
+        weather.clear();
+        sinceCursor = null;
+      }
 
       // Server returns newest-first; iterate forward so the merged-station
       // ends up consistent regardless of order.
