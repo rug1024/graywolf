@@ -130,6 +130,17 @@ Keine Laufzeitdatenbank oder gespeicherte Einstellungen ungefragt aendern.
   Original abweicht. Zuerst einen Entwurf zeigen; noch nicht einbauen oder bauen.
 - Vorgeschlagene Platzierung: eigener hervorgehobener Graywolf-Mod-Abschnitt
   direkt unter Versions-/Buildanzeige, mit Links zum Original und Fork.
+- Ergaenzung auf Nutzerwunsch: Sperrfunktionen deutlich beschreiben,
+  einschliesslich RF→IS-Rufzeichen-Ausschluessen und DAPNET/POCSAG-iGate-
+  Filterung. Vorhandene Nachrichten-/Digipeater-Sperren mit ihrer begrenzten
+  Wirkung erlaeutern und nicht pauschal als neue Mod-Erfindung ausgeben.
+  Nacktes Rufzeichen gegenueber einzelner SSID erklaeren. Nachrichten-
+  Sperren sind keine Karten-Ausblendung und kein globales Empfangsverbot.
+- Individuelle Nachrichtenpfade ausdruecklich hervorheben: je Unterhaltung
+  direkt, WIDE-Pfad, konkreter Digipeater oder eigener Pfad; optional
+  NOGATE bzw. RFONLY. Gespeicherte Wahl und passende Auto-ACK-Pfade nennen.
+  Transport RF only und Pfadmarker RFONLY unterscheiden; fremde iGates
+  muessen Marker beachten, eine Garantie gegen Internetweitergabe besteht nicht.
 - Inhalt anhand des tatsaechlich gebauten Standes pflegen: RF/IS-Schalter
   und Protokollkorrekturen, Ausschlussregeln, Nachrichtenkanal/-pfad,
   Logsuche/-darstellung, Kartenlabels/-farben und angepasste Defaults.
