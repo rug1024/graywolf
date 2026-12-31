@@ -1,6 +1,6 @@
 # Graywolf: verbindliche Projektakte
 
-Stand: 30. Dezember 2026. Vor jeder Arbeit vollstaendig lesen.
+Stand: 31. Dezember 2026. Vor jeder Arbeit vollstaendig lesen.
 Diese Datei beschreibt den aktuellen Beschlussstand. Fruehere AGENTS-,
 Fork- und Android-Notizen gelten nur, soweit sie hier nicht abgeloest sind.
 Eine aktuelle ausdrueckliche Nutzeraenderung wird zuerst hier eingetragen.
@@ -93,6 +93,25 @@ Keine Laufzeitdatenbank oder gespeicherte Einstellungen ungefragt aendern.
   Lesbarkeit. Pro vollstaendigem Logeintrag faerben, auch wenn dieser
   mehrere sichtbare Zeilen umfasst. Bestehende Log-Level-Farben erhalten;
   Signal Light/Dark beruecksichtigen. Nicht Teil des laufenden Kartenlabel-Builds.
+
+## Gesammelte Rueckmeldung vom 31. Dezember 2026 (kein Buildauftrag)
+
+- Der Nutzer bestaetigt: Die neue Kartenschrift sieht gut aus, ist aber
+  zu gross. Fuer den naechsten ausdruecklich beauftragten Serverbuild die
+  Rufzeichenlabels verkleinern; Inter, Schaerfe und bestaetigte Grau-/Blau-/
+  Rosa-Farben erhalten. Kompakter Entwurf: 11 statt 12 px, 14 px Zeilenhoehe
+  und weniger Innenabstand. Noch keine Codeaenderung fuer diese Rueckmeldung.
+- Die Screenshots zeigen DL0GY in Messaging / Blocked call signs und
+  DL0GY-13 weiterhin auf der Karte. Codeanalyse bestaetigt: Diese Liste
+  verwirft eingehende Nachrichten inklusive Auto-ACK, mit SSID-uebergreifendem
+  Match bei nacktem Rufzeichen. Sie filtert weder Stationscache/Karten-API
+  noch Paketlog oder iGate-/Digipeater-Pfade. Das ist der bestehende Umfang,
+  kein Fehler beim SSID-Abgleich und kein Beleg fuer eine ignorierte Sperre.
+- Karten-Ausblendung blockierter Stationen ist eine gesonderte moegliche
+  Funktion, bisher nur zur Diskussion; keine automatische Ausweitung der
+  Nachrichtensperre auf Routing, iGate, Empfang oder Datenhaltung.
+- Bestehende Vormerkung der System-Log-Wechselhintergruende bleibt erhalten.
+  Heute nur sammeln und analysieren: keinen Server- oder Android-Build starten.
 
 ## Verbindlicher Arbeitsablauf
 
