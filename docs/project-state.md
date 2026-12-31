@@ -25,7 +25,7 @@ Eine aktuelle ausdrueckliche Nutzeraenderung wird zuerst hier eingetragen.
 
 | Bereich | Gesicherter Stand | Noch nicht belegt |
 | --- | --- | --- |
-| Server | Build da7932b6, Workflow 52975502012 erfolgreich; zehn Go-Pakete, 621 Webtests, native ARM64 Go/Rust-Builds und Versionsgleichheit bestanden. ZIP, INSTALL-Raspi-da7932b6.txt und Pruefsummen ausgeliefert und unter /graywolf/Server-da7932b6 gesichert. Vorherige Builds: b4488edf, c8388ee7. | Installation und Funkpruefung auf dem Nutzer-Raspi noch offen. Browserpruefung mit Mock-API bestanden; letzte explizit genannte installierte Kennung: 643c60ea. |
+| Server | Build 290d26a9, Workflow 53034411815 erfolgreich; zehn Go-Pakete, 621 Webtests, native ARM64 Go/Rust-Builds und Versionsgleichheit bestanden. ZIP, INSTALL-Raspi-290d26a9.txt und Pruefsummen unter /graywolf/Server-290d26a9 gesichert. Vorherige Builds: da7932b6, b4488edf, c8388ee7. | Installation und Funkpruefung auf dem Nutzer-Raspi noch offen. Browserpruefung mit Mock-API bestanden; letzte explizit genannte installierte Kennung: 643c60ea. |
 | Android | Eingestellt. Der am 29. Dezember irrtuemlich gebaute Stand 4add44ba ist historischer Bestand, kein Auftrag zur weiteren Pflege. | Keine weitere APK erstellen oder empfehlen. |
 | LoRa-Empfang | Empfang am 27. Dezember durch Logs und TCP-Zaehler belegt; LoRa-KISS bleibt. | Ursache der vorherigen Empfangspause ist ungeklaert; kein bewiesener MeshCom- oder Kanalzuordnungsfehler. |
 
@@ -390,6 +390,31 @@ Keine Laufzeitdatenbank oder gespeicherte Einstellungen ungefragt aendern.
   Sortierung und Paketinspektor. About-Bereinigung und gemeinsame mod-Grafik
   auf Haupt-/Loginseite ebenfalls geprueft. Kein Funk-/Hardwaretest.
   Nativer ARM64-Workflow folgt; noch kein neuer Build ausgeliefert.
+
+## Serverbuild 290d26a9 abgeschlossen (31. Dezember 2026, abends)
+
+- Quellrevision 290d26a938408b68ee7bdd6d3671edbdc592e525; nativer ARM64-
+  Workflow 53034411815 / Job 164218424808 erfolgreich. Beide Programme
+  v0.14.14-mod-290d26a9, Artefakt 18358880616, ZIP 11118988 Bytes.
+- Enthalten: kompakte APRS-Logansicht mit duennen schwarzen Trennlinien
+  ohne weisse Zwischenraeume, rotes Brush-mod in echten Kleinbuchstaben
+  auf Hauptansicht und Login sowie die About-Bereinigung. Die vorherigen
+  Vormerkungen / Build-Sperren fuer diese Punkte sind damit erledigt.
+- Auf ARM64: zehn Go-Testpakete und 621 Webtests bestanden, Web-Produktions-
+  build und beide Programme erfolgreich. Native Versionsgleichheit und
+  Architekturen geprueft. Lokale Browserpruefung mit Mock-API siehe oben.
+- ZIP SHA-256: b1694b773c26a53d98ccecb7fa49bd335bcdfa7ad95c16af6a347a938000dc71.
+  ZIP-Digest mit GitHub abgeglichen; CRC, beide ELF64-AArch64-Header und
+  enthaltene Binaer-Pruefsummen geprueft. Anleitung entspricht der Vorlage,
+  Installationsblock besteht bash -n, Sicherungen getrennt in bin/ und data/.
+- Gesichert unter /graywolf/Server-290d26a9: graywolf-mod-linux-arm64-go-rust.zip,
+  INSTALL-Raspi-290d26a9.txt, sha256-binaries.txt, SHA256SUMS.txt und
+  build-verification.json. Alle fuenf Library-Speicherungen erfolgreich,
+  Identitaets-/Versionsmetadaten an den lokalen Dateien verifiziert.
+- Upstream Main unveraendert bde16a17; neue #722 und #723 nicht integriert.
+  Keine Backend-/Routing-Aenderungen gegenueber da7932b6. Kein Android-
+  Build, MeshCom bleibt zurueckgenommen. Keine Funk-/Hardwarepruefung
+  und noch keine bestaetigte Installation dieses neuen Builds.
 
 ## Verbindlicher Arbeitsablauf
 
