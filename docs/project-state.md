@@ -25,7 +25,7 @@ Eine aktuelle ausdrueckliche Nutzeraenderung wird zuerst hier eingetragen.
 
 | Bereich | Gesicherter Stand | Noch nicht belegt |
 | --- | --- | --- |
-| Server | Build b4488edf, Workflow 52825510748 erfolgreich; Go-Pruefungen, 620 Webtests, native ARM64 Go/Rust-Builds und Versionsgleichheit bestanden. ZIP, INSTALL-Raspi-b4488edf.txt und Pruefsummen ausgeliefert und unter /graywolf/Server-b4488edf gesichert. Vorheriger Build: c8388ee7. | Installation, visuelle Pruefung und Funkpruefung auf dem Nutzer-Raspi. Letzte bestaetigte installierte Kennung: 643c60ea. |
+| Server | Build da7932b6, Workflow 52975502012 erfolgreich; zehn Go-Pakete, 621 Webtests, native ARM64 Go/Rust-Builds und Versionsgleichheit bestanden. ZIP, INSTALL-Raspi-da7932b6.txt und Pruefsummen ausgeliefert und unter /graywolf/Server-da7932b6 gesichert. Vorherige Builds: b4488edf, c8388ee7. | Installation und Funkpruefung auf dem Nutzer-Raspi noch offen. Browserpruefung mit Mock-API bestanden; letzte explizit genannte installierte Kennung: 643c60ea. |
 | Android | Eingestellt. Der am 29. Dezember irrtuemlich gebaute Stand 4add44ba ist historischer Bestand, kein Auftrag zur weiteren Pflege. | Keine weitere APK erstellen oder empfehlen. |
 | LoRa-Empfang | Empfang am 27. Dezember durch Logs und TCP-Zaehler belegt; LoRa-KISS bleibt. | Ursache der vorherigen Empfangspause ist ungeklaert; kein bewiesener MeshCom- oder Kanalzuordnungsfehler. |
 
@@ -276,6 +276,34 @@ Keine Laufzeitdatenbank oder gespeicherte Einstellungen ungefragt aendern.
 - Beim Installieren sind deshalb keine bestehenden Rufzeichenlisten
   automatisch in die neue globale Eingangsliste uebernommen. Die bisherige
   Nachrichtensperre bleibt bewusst auf Nachrichten begrenzt.
+
+## Serverbuild da7932b6 abgeschlossen und ausgeliefert (31. Dezember 2026)
+
+- Quellrevision da7932b6b0b93f80e866254696e8f87fbde2d360; nativer ARM64-
+  Workflow 52975502012 / Job 164021637511 erfolgreich. Beide Programme:
+  v0.14.14-mod-da7932b6. Artefakt 18334357742, ZIP 11118667 Bytes.
+- ZIP SHA-256: b68052a6af80c8af78e33b5f5e22659a94a0615bde7a0985f0c7eca7b9f82f88.
+  ZIP-Digest mit GitHub abgeglichen, beide ELF-Architekturen aarch64 und
+  enthaltene Binaer-Pruefsummen geprueft. INSTALL.txt stimmt mit der Vorlage
+  ueberein und besteht bash -n; Programme/Daten getrennt sichern.
+- Alle im freigegebenen Umfang gesammelten Punkte sind umgesetzt und in
+  diesem Build enthalten: kleinere Labels, Signal-exklusive Inter-Kartenschrift,
+  Log-Wechselhintergruende, Brush-Logo 1, About-Mod-Uebersicht, General-
+  Empfangsfilter, Dashboard-Locator und bereinigte Actions-Buttons.
+  Die vorherigen Vormerkungen / Sammel-Sperren sind fuer diese Punkte erledigt.
+- Auf ARM64: zehn Go-Testpakete und 621 Webtests bestanden, Web-Produktions-
+  build und beide nativen Programme erfolgreich. Zusaetzlich lokale Race-
+  Pruefung und Browserchecks mit Mock-API bestanden (siehe Freigabeabschnitt).
+- Ausgelieferte Dateien in /graywolf/Server-da7932b6 gesichert:
+  graywolf-mod-linux-arm64-go-rust.zip, INSTALL-Raspi-da7932b6.txt,
+  sha256-binaries.txt, SHA256SUMS.txt und build-verification.json.
+- Neue globale Stationssperre bleibt ab Werk AUS mit separater leerer Liste;
+  bestehende Nachrichtensperren werden nicht ungefragt uebernommen. DAPNET-
+  Filter ab Werk EIN, beide Einstellungen unter General / Receive filters.
+- Keine Android-Arbeit, beide Workflows weiterhin disabled_manually.
+  MeshCom bleibt zurueckgenommen. WLAN IC-705 nicht weiterverfolgen;
+  Beacon-Pfad stellt der Nutzer selbst leer. Kein Funk-/Hardwaretest und
+  noch keine bestaetigte Installation dieses neuen Builds.
 
 ## Verbindlicher Arbeitsablauf
 
