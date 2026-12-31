@@ -220,6 +220,19 @@ Keine Laufzeitdatenbank oder gespeicherte Einstellungen ungefragt aendern.
 - Status: verbindlich vorgemerkt; keine Programmdatei geaendert,
   keine Tests / Release-Builds oder Android-Arbeiten fuer diese Vormerkung.
 
+## Dashboard: Maidenhead-Locator bei Position (31. Dezember 2026)
+
+- Nutzerwunsch: Im Dashboard-Positionsfeld zusaetzlich den aus den
+  angezeigten Koordinaten berechneten Maidenhead-Locator zeigen.
+- Sechsstellig direkt unter/neben den Koordinaten, kompakt; Beispiel
+  51.5174 N / 7.2264 E ergibt JO31om. Bestehende Zeile fuer GPS / Fixed
+  Position und Hoehe erhalten, keine unnoetig grosse Positionskarte.
+- Vorhandene Funktion toMaidenhead aus web/src/lib/map/maidenhead.js
+  wiederverwenden. Bei GPS mit der aktuellen angezeigten Position
+  aktualisieren; bei fehlender/ungueltiger Position keinen Locator erfinden.
+- Rein lokale Berechnung, keine externe API und keine Aenderung an den
+  gespeicherten Stationskoordinaten. Bisher nur vorgemerkt, kein Buildauftrag.
+
 ## Verbindlicher Arbeitsablauf
 
 1. Zu Beginn diese Projektakte und AGENTS.md lesen. Nicht aus einer
