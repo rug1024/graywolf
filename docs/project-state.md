@@ -349,6 +349,28 @@ Keine Laufzeitdatenbank oder gespeicherte Einstellungen ungefragt aendern.
   gemeinsam eingebunden, Alternativtexte und Svelte-Syntax geprueft.
   Weiterhin kein Build; ausgeliefert bleibt da7932b6.
 
+## Kompakte APRS-Logansicht bestaetigt (31. Dezember 2026)
+
+- Nutzer hat die zuletzt gezeigte Variante mit duennen schwarzen
+  Trennlinien ausdruecklich akzeptiert und zum Speichern beauftragt.
+- Pro Paket zwei kompakte Zeilen: oben Zeit, vollstaendige Typ-/Beacon-Tags,
+  RX RF / TX RF, Quelle/Ziel, Pegel, Kanal und Entfernung; direkt darunter
+  die Rohpaketzeile ueber die vorhandene Breite. Keine eigene dritte Zeile
+  nur fuer RX RF / TX RF; bisherige lesbare Schriftgroesse beibehalten.
+- Keine weissen Zwischenraeume oder Trennstreifen zwischen Paketeintraegen.
+  Stattdessen eine duenne schwarze horizontale Linie (1 CSS-px) zwischen
+  vollstaendigen Eintraegen, nicht zwischen den beiden Zeilen eines Pakets.
+  Keine zusaetzlichen vertikalen Trennlinien und keine groesseren Abstaende.
+- Bestehende RX-/TX-Hintergrundfarben, linke Farbstreifen, vollstaendige Tags,
+  Kanalnamen, Rohinhalte, Filter und Bedienfunktionen erhalten.
+- Verbindliche visuelle Referenz: die im Chat unmittelbar vor der Freigabe
+  gezeigte Vorschau mit schwarzen Linien; lokaler Bildname
+  exec-5fba8f0d-c990-4c66-8445-775f0f760cd3.png.
+- Status: Entwurf bestaetigt und fuer den naechsten ausdruecklich
+  beauftragten Serverbuild vorgemerkt. Noch keine Umsetzung im Programm,
+  keine Tests, kein neuer Build. Ausgeliefert bleibt da7932b6.
+  Android und MeshCom bleiben eingestellt.
+
 ## Verbindlicher Arbeitsablauf
 
 1. Zu Beginn diese Projektakte und AGENTS.md lesen. Nicht aus einer
