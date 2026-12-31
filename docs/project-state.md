@@ -124,6 +124,21 @@ Keine Laufzeitdatenbank oder gespeicherte Einstellungen ungefragt aendern.
 - Kleinere Kartenlabels und System-Log-Wechselhintergruende bleiben ebenfalls
   vorgemerkt. Weiterhin nur sammeln, kein neuer Buildauftrag. Android bleibt aus.
 
+## About-Seite: gewuenschte Mod-Uebersicht (31. Dezember 2026)
+
+- Nutzerauftrag: Auf About deutlich hervorheben, worin graywolf-mod vom
+  Original abweicht. Zuerst einen Entwurf zeigen; noch nicht einbauen oder bauen.
+- Vorgeschlagene Platzierung: eigener hervorgehobener Graywolf-Mod-Abschnitt
+  direkt unter Versions-/Buildanzeige, mit Links zum Original und Fork.
+- Inhalt anhand des tatsaechlich gebauten Standes pflegen: RF/IS-Schalter
+  und Protokollkorrekturen, Ausschlussregeln, Nachrichtenkanal/-pfad,
+  Logsuche/-darstellung, Kartenlabels/-farben und angepasste Defaults.
+- Vorab integrierte Community-PRs (u.a. #612, #662, #685, #686, #689, #713)
+  gesondert kenntlich machen und Originalautor/Beitragenden korrekt nennen.
+  Signal-Themes sind keine eigene Theme-Entwicklung.
+- Vorgemerkte Funktionen nicht als bereits enthalten ausgeben. Die bestehende
+  Lizenz und Urheberangabe bleiben erhalten. Entwurf noch nicht bestaetigt.
+
 ## Verbindlicher Arbeitsablauf
 
 1. Zu Beginn diese Projektakte und AGENTS.md lesen. Nicht aus einer
