@@ -324,6 +324,17 @@ Keine Laufzeitdatenbank oder gespeicherte Einstellungen ungefragt aendern.
 - Status: im Quelltext umgesetzt, Svelte-Syntax und Diff geprueft; fuer den
   naechsten Serverbuild vorbereitet. Ausgeliefert bleibt da7932b6. Kein Build.
 
+## Rotes MOD auf dem Login-Screen (31. Dezember 2026)
+
+- Nutzerwunsch: Das rote MOD fehlt auf der Anmeldung; fuer den naechsten
+  Serverbuild auch dort direkt unter dem graywolf-Schriftzug anzeigen.
+- Dieselbe freigegebene Brush-Grafik web/src/assets/mod-brush.png wie in
+  der Seitenleiste wiederverwenden, kompakt mit 76 x 34 px Darstellungsflaeche.
+  Gilt fuer Anmeldung und den gemeinsamen Kopf der Ersteinrichtung.
+- Keine Aenderung an Authentifizierung, Zugangsdaten oder Formularverhalten.
+- Status: im Quelltext umgesetzt; Svelte-Syntax und Diff geprueft.
+  Kein Build; ausgeliefert bleibt da7932b6. About-Bereinigung bleibt vorgemerkt.
+
 ## Verbindlicher Arbeitsablauf
 
 1. Zu Beginn diese Projektakte und AGENTS.md lesen. Nicht aus einer

@@ -4,6 +4,7 @@
   import { toasts, isAuthenticated, isFirstRun } from '../lib/stores.js';
   import { Input, Button } from '@chrissnell/chonky-ui';
   import FormField from '../components/FormField.svelte';
+  import modBrushUrl from '../assets/mod-brush.png';
 
   let setupMode = $state(false);
   let username = $state('');
@@ -68,7 +69,10 @@
 
 <div class="login-page">
   <div class="login-card">
-    <h1 class="login-logo">graywolf</h1>
+    <div class="login-brand">
+      <h1 class="login-logo">graywolf</h1>
+      <img src={modBrushUrl} alt="MOD" class="login-mod-mark" width="76" height="34" />
+    </div>
     <h2 class="login-title">{setupMode ? 'Create Admin Account' : 'Sign In'}</h2>
     {#if setupMode}
       <p class="login-subtitle">No credentials found. Create the initial admin account.</p>
@@ -113,12 +117,24 @@
     max-width: 380px;
     width: 100%;
   }
+  .login-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-bottom: 12px;
+  }
+  .login-mod-mark {
+    display: block;
+    width: 76px;
+    height: 34px;
+    object-fit: contain;
+  }
   .login-logo {
     font-size: 24px;
     font-weight: 700;
     color: var(--accent);
     letter-spacing: 1px;
-    margin-bottom: 8px;
+    margin: 0;
   }
   .login-title {
     font-size: 16px;
