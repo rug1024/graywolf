@@ -164,6 +164,35 @@ Keine Laufzeitdatenbank oder gespeicherte Einstellungen ungefragt aendern.
 - Nur als Vorgabe dokumentiert; CSS-Umsetzung und neuer Build noch ausstehend.
   Kein Buildauftrag durch diese Rueckfrage.
 
+## Fruehe APRS-Rufzeichensperre: Machbarkeitsanalyse (31. Dezember 2026)
+
+- Nutzer fragt nach moeglichst fruehem Verwerfen ausgewaehlter Stationen
+  bei kleinem Aenderungsumfang und geringer Regressionsgefahr. Noch Analyse,
+  keine Freigabe zur Implementierung und kein Buildauftrag.
+- Befund: dispatchRxFrame (pkg/app/rxfanout.go) vereint Modem- und KISS-
+  TNC-Empfang; dort wird bereits nach AX.25-Decode vor Broadcast/Digi/
+  APRS-Verteilung/Cache/Log die DAPNET-Policy geprueft. APRS-IS hat einen
+  separaten fruehen Eingang in Igate.handleISLine (pkg/igate/igate.go),
+  vor IsRxHook und IS→RF-Entscheidung. Eine gemeinsame Sperrpruefung an
+  beiden Eingaengen ist ueberschaubar; aprsfanout oder Messages allein
+  waere fuer eine vollstaendige Eingangssperre zu spaet.
+- Vorgeschlagener sicherer Umfang: separate, standardmaessig leere APRS-
+  Eingangsliste; Basisrufzeichen sperrt alle SSIDs, qualifiziertes Call nur
+  diese SSID. Bestehende Nachrichten-, Digi- und RF→IS-Listen unveraendert
+  lassen; Connected-Mode-AX.25 nicht nebenbei beeinflussen.
+- Absender pruefen; bei Third-Party auch urspruenglichen inneren Absender.
+  Ein blosses Vorkommen des Calls als Digi im Pfad oder im Kommentar darf
+  keine fremden Pakete unterdruecken. Bestehende Parser wiederverwenden.
+- Minimaler Header-/Absender-Decode bleibt notwendig; Demodulation und die
+  Funk-Kanallast werden damit nicht reduziert. Keine Behauptung, dass CPU-
+  Last oder eine Empfangsstoerung dadurch geloest wird.
+- Historische Karten-/Cacheeintraege gesondert beachten: das Verwerfen neuer
+  Pakete entfernt vorhandene Stationen nicht automatisch. Eine Anzeige-
+  Ausblendung unter aktueller Sperrliste ist dem Loeschen von Daten vorzuziehen.
+- Bei spaeterer Umsetzung Regressionen fuer beide Eingaenge, leere Liste,
+  SSID-Grenzen, Third-Party, erlaubte Pakete ueber gesperrte Pfad-Digis,
+  ausbleibende Weiterleitung/ACKs/Cache-/Logeintraege und Altbestand pruefen.
+
 ## Verbindlicher Arbeitsablauf
 
 1. Zu Beginn diese Projektakte und AGENTS.md lesen. Nicht aus einer
