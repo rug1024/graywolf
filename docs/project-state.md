@@ -193,6 +193,33 @@ Keine Laufzeitdatenbank oder gespeicherte Einstellungen ungefragt aendern.
   SSID-Grenzen, Third-Party, erlaubte Pakete ueber gesperrte Pfad-Digis,
   ausbleibende Weiterleitung/ACKs/Cache-/Logeintraege und Altbestand pruefen.
 
+## Zwei Empfangsfilter unter General (31. Dezember 2026)
+
+- Nutzerentscheidung: Beide Schalter unter General / Preferences unterbringen.
+  Der Nutzer moechte DAPNET/POCSAG zeitweise sichtbar machen, um die dort
+  veroeffentlichten Inhalte zu pruefen und den jeweiligen Betreiber anzusprechen.
+  Die bisherige Sammelphase und die Build-Sperre bleiben bestehen.
+- Vorgesehene Gruppe: Empfangsfilter, zwei unabhaengige, gespeicherte Schalter.
+  1. DAPNET/POCSAG ausfiltern: standardmaessig EIN (bisheriger Zustand).
+     AUS laesst neu eintreffende Inhalte in die lokale Anzeige / Logs / Karte.
+     Bestehende DAPNET-Weiterleitungssperren getrennt davon erhalten; das
+     Beobachten soll keine zusaetzliche Funk- oder APRS-IS-Weitergabe ausloesen.
+     Beim RF-Eingang deshalb insbesondere den Digi-Pfad mit absichern.
+  2. APRS-Stationen ignorieren: standardmaessig AUS, separate leere
+     Rufzeichenliste direkt darunter; Basisrufzeichen fuer alle SSIDs,
+     vollstaendiges Rufzeichen fuer eine einzelne SSID.
+- Globale Eingangssperre wirkt fuer Funk/KISS und APRS-IS vor Verteilung.
+  Ist ein Absender global ignoriert, macht DAPNET-Filter AUS ihn nicht sichtbar;
+  zum Beobachten muss dann auch die Station freigegeben werden.
+- Ausschalten eines Filters rekonstruiert keine zuvor verworfenen Pakete.
+  Rohinhalt, Quelle, Pfad, Empfangskanal und Empfangszeit zugelassener Pakete
+  sollen fuer die spaetere Auswertung erhalten bleiben.
+- About-Entwurf um diese Schalter und ihren jeweiligen Umfang ergaenzen,
+  sobald sie tatsaechlich implementiert sind; nicht als bereits ausgeliefert
+  darstellen. Weiterhin keine automatische Kopplung an Nachrichten-Blockliste.
+- Status: verbindlich vorgemerkt; keine Programmdatei geaendert,
+  keine Tests / Release-Builds oder Android-Arbeiten fuer diese Vormerkung.
+
 ## Verbindlicher Arbeitsablauf
 
 1. Zu Beginn diese Projektakte und AGENTS.md lesen. Nicht aus einer
