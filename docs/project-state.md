@@ -305,6 +305,25 @@ Keine Laufzeitdatenbank oder gespeicherte Einstellungen ungefragt aendern.
   Beacon-Pfad stellt der Nutzer selbst leer. Kein Funk-/Hardwaretest und
   noch keine bestaetigte Installation dieses neuen Builds.
 
+## About-Texte bereinigen (31. Dezember 2026, nach Build da7932b6)
+
+- Nutzerauftrag fuer den naechsten Build: In der Mod-Uebersicht keinerlei
+  Hinweis auf standardmaessige oder aktivierte Updatepruefungen / 24-Stunden-
+  Takt erwaehnen. Der General-Schalter und seine Funktion bleiben erhalten.
+- Wirksamer Standard geprueft: GetUpdatesConfig liefert ohne gespeicherte
+  Zeile Enabled=false; der Webstore startet ebenfalls false. Der Checker
+  kehrt bei deaktivierter Konfiguration vor dem externen Abruf zurueck.
+  Vorhandene explizit gespeicherte Einstellungen nicht ueberschreiben.
+- Quellbefund: Der alte GORM-Spaltendefault im Modell lautet noch true.
+  Die verwendeten Lese-/Schreibhelfer umgehen ihn explizit (fehlende Zeile
+  false, Inserts/Updates mit vollstaendigen bool-Werten); keine Schema- oder
+  Laufzeitdatenbankaenderung fuer diese reine Textkorrektur.
+- Zusaetzlich das religioese Zitat samt Mosiah-Quellenlink auf About
+  entfernen; zugehoerige unbenutzte CSS-Regeln bereinigen. In web/src und
+  web/themes keine weiteren entsprechenden Zitate gefunden.
+- Status: im Quelltext umgesetzt, Svelte-Syntax und Diff geprueft; fuer den
+  naechsten Serverbuild vorbereitet. Ausgeliefert bleibt da7932b6. Kein Build.
+
 ## Verbindlicher Arbeitsablauf
 
 1. Zu Beginn diese Projektakte und AGENTS.md lesen. Nicht aus einer

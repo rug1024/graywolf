@@ -53,7 +53,7 @@
         <li><strong>Individueller Funkpfad:</strong> je Unterhaltung direkt, WIDE-Pfad, konkreter Digipeater oder eigener Pfad; optional NOGATE bzw. RFONLY. Gespeicherte Einstellungen gelten auch für automatische ACKs. „RF only“ wählt den Transport; RFONLY ist ein Marker im Funkpfad. Marker fordern fremde iGates auf, nicht ins Internet weiterzuleiten, garantieren dies aber nicht.</li>
         <li><strong>Logs:</strong> Paketsuche vor dem Trefferlimit, vollständige Tags und Kanalnamen, lokale Zeit, kompakte Entfernungen und wechselnde Hintergründe je System-Logeintrag.</li>
         <li><strong>Karte und Dashboard:</strong> kleinere, klarere Rufzeichenlabels mit Empfangsfarben für die dargestellte Position: APRS-IS grau, VHF blau, LoRa rosa; andere Kanäle und eigene TX neutral. Inter-Kartenschrift nur in Signal Light/Dark. Maidenhead-Locator aus den eigenen Koordinaten.</li>
-        <li><strong>Vorgaben:</strong> metrische Einheiten, kanonisches OSM-Tileziel, Radar und Updateprüfung anfangs aus; aktivierte Updateprüfungen im 24-Stunden-Takt. Gespeicherte Bedienereinstellungen bleiben erhalten.</li>
+        <li><strong>Vorgaben:</strong> metrische Einheiten, kanonisches OSM-Tileziel und standardmäßig ausgeschaltetes Radar. Gespeicherte Bedienereinstellungen bleiben erhalten.</li>
       </ul>
     </details>
     <details>
@@ -78,19 +78,6 @@
         Die verlinkten Beiträge nennen die jeweiligen Urheber. Signal Light/Dark sind Community-Themes und keine eigene Theme-Entwicklung.</p>
     </details>
   </section>
-
-  <blockquote class="about-quote">
-    <p>
-      "And behold, I tell you these things that ye may learn wisdom; that ye may learn
-      that when ye are in the service of your fellow beings ye are only in the service of your God."
-    </p>
-    <cite>
-      <a href="https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/2?lang=eng&id=p17#p17"
-         target="_blank" rel="noopener">
-        Mosiah 2:17
-      </a>
-    </cite>
-  </blockquote>
 
   <section class="about-section" aria-labelledby="updates-heading">
     <h2 id="updates-heading" class="about-section-heading">Updates</h2>
@@ -260,33 +247,6 @@
   }
 
   .about-license a {
-    color: var(--accent);
-  }
-
-  .about-quote {
-    margin: 0 0 32px;
-    padding: 16px 20px;
-    border-left: 3px solid var(--accent);
-    background: var(--bg-secondary);
-    border-radius: 0 var(--radius) var(--radius) 0;
-  }
-
-  .about-quote p {
-    font-style: italic;
-    line-height: 1.7;
-    margin: 0 0 12px;
-    color: var(--text-primary);
-  }
-
-  .about-quote cite {
-    font-style: normal;
-    font-size: 13px;
-    color: var(--text-secondary);
-    display: block;
-    text-align: right;
-  }
-
-  .about-quote cite a {
     color: var(--accent);
   }
 
