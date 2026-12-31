@@ -71,7 +71,7 @@
   <div class="login-card">
     <div class="login-brand">
       <h1 class="login-logo">graywolf</h1>
-      <img src={modBrushUrl} alt="MOD" class="login-mod-mark" width="76" height="34" />
+      <img src={modBrushUrl} alt="mod" class="login-mod-mark" width="76" height="34" />
     </div>
     <h2 class="login-title">{setupMode ? 'Create Admin Account' : 'Sign In'}</h2>
     {#if setupMode}

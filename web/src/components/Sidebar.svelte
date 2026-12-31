@@ -338,7 +338,7 @@
   <div class="sidebar-header">
     <a href="/" use:link class="logo-link" aria-label="Dashboard">
       <img src={logoUrl} alt="" class="logo-img" />
-      <div class="brand-stack"><h1 class="logo">graywolf</h1><img src={modBrushUrl} alt="MOD" class="mod-mark" /></div>
+      <div class="brand-stack"><h1 class="logo">graywolf</h1><img src={modBrushUrl} alt="mod" class="mod-mark" /></div>
     </a>
   </div>
   <div class="nav-main">{@render mainNavItems()}</div>
@@ -351,7 +351,7 @@
 <header class="top-bar" aria-label="App bar">
   <a href="/" use:link class="top-bar-brand" aria-label="Dashboard">
     <img src={logoUrl} alt="" class="top-bar-logo" />
-    <span class="brand-stack"><span class="top-bar-wordmark">graywolf</span><img src={modBrushUrl} alt="MOD" class="mod-mark mobile-mod" /></span>
+    <span class="brand-stack"><span class="top-bar-wordmark">graywolf</span><img src={modBrushUrl} alt="mod" class="mod-mark mobile-mod" /></span>
   </a>
 
   <a
@@ -506,7 +506,7 @@
       onclick={onNavClick}
     >
       <img src={logoUrl} alt="" class="drawer-brand-logo" />
-      <span class="brand-stack"><span class="drawer-brand-wordmark">graywolf</span><img src={modBrushUrl} alt="MOD" class="mod-mark" /></span>
+      <span class="brand-stack"><span class="drawer-brand-wordmark">graywolf</span><img src={modBrushUrl} alt="mod" class="mod-mark" /></span>
     </a>
     <Drawer.Close aria-label="Close menu">
       <svg

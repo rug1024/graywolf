@@ -335,6 +335,20 @@ Keine Laufzeitdatenbank oder gespeicherte Einstellungen ungefragt aendern.
 - Status: im Quelltext umgesetzt; Svelte-Syntax und Diff geprueft.
   Kein Build; ausgeliefert bleibt da7932b6. About-Bereinigung bleibt vorgemerkt.
 
+## Logo in Kleinbuchstaben (31. Dezember 2026)
+
+- Neue Nutzerentscheidung: Das grafische MOD wird zu mod in echten
+  Kleinbuchstaben, sowohl auf Haupt-/Seitenleisten- als auch Login-Screen.
+  Dies ersetzt die Grossbuchstaben-Vorgabe fuer die gemeinsame Grafik.
+- Roten schraegen Brush-Stil und Unterstrich erhalten. Dieselbe Datei
+  web/src/assets/mod-brush.png an allen vorhandenen Logostellen verwenden;
+  keine unterschiedlichen Grafiken fuer Hauptansicht und Anmeldung.
+- Vorhandene kompakte Darstellungsabmessungen beibehalten, Alternativtext
+  an den Grafikstellen auf mod anpassen. Authentifizierung unveraendert.
+- Status: Grafik in echten Kleinbuchstaben erstellt und visuell geprueft;
+  gemeinsam eingebunden, Alternativtexte und Svelte-Syntax geprueft.
+  Weiterhin kein Build; ausgeliefert bleibt da7932b6.
+
 ## Verbindlicher Arbeitsablauf
 
 1. Zu Beginn diese Projektakte und AGENTS.md lesen. Nicht aus einer
