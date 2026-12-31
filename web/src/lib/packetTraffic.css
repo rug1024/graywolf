@@ -1,5 +1,5 @@
 /* Packet-only presentation, gated by a local opt-in. No global log/theme changes. */
-.packet-traffic-colors .pkt-flow-marker { display: block; font-weight: 600; font-size: .75rem; color: var(--packet-foreground); }
+.packet-traffic-colors .log-body .pkt-flow-marker { display: inline-block; flex: 0 0 auto; white-space: nowrap; font-weight: 600; font-size: .75rem; color: var(--packet-foreground); }
 .packet-traffic-colors .pkt-srcdst .pkt-src { color: var(--packet-source); }
 .packet-traffic-colors .pkt-srcdst .pkt-dst { color: var(--packet-destination); }
 .packet-traffic-colors .pkt-raw .pkt-field { display: inline; color: var(--packet-foreground); }
@@ -17,12 +17,11 @@
 .packet-traffic-colors .log-grid-cell,
 .packet-traffic-colors .log-grid-footer,
 .packet-traffic-colors .log-card { background: var(--flow-bg); color: var(--packet-foreground); }
-/* Separate complete packets, keeping each header and footer together. Margins
-   expose the theme's log background and interrupt the colored left accent. */
+/* Adjacent packet backgrounds touch. PacketLogViewer owns the thin black
+   separator between complete entries, with no white gutters or extra border. */
 .packet-traffic-colors .log-grid-footer ~ .log-grid-cell,
 .packet-traffic-colors .log-card + .log-card {
-  margin-top: 5px;
-  border-top: 1px solid var(--color-border);
+  margin-top: 0;
 }
 .packet-traffic-colors .log-grid-footer,
 .packet-traffic-colors .log-card { border-bottom: none; }

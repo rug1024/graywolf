@@ -134,8 +134,7 @@
 {#snippet timeCell(_value, entry)}
   {#if enhancedPackets}
     {@const [date, clock] = formatTime(entry.timestamp).split(' ')}
-    <span class="pkt-time"><span class="pkt-time-part">{date}</span>{' '}<span class="pkt-time-part">{clock}</span></span>
-    <span class="pkt-flow-marker" data-packet-flow={packetFlow(entry).id}>{packetFlow(entry).label}</span>
+    <span class="pkt-time" data-packet-flow={packetFlow(entry).id}><span class="pkt-time-part">{date}</span>{' '}<span class="pkt-time-part">{clock}</span></span>
   {:else}
     <span class="pkt-time">{formatTime(entry.timestamp)}</span>
   {/if}
@@ -143,13 +142,16 @@
 
 {#snippet typeCell(_value, entry)}
   {@const origin = originTag(entry)}
-  {#if entry.type || origin}
+  {#if entry.type || origin || enhancedPackets}
     <div class="pkt-type-stack">
       {#if entry.type}
         <span class="pkt-badge pkt-b-type" data-type={entry.type}>{entry.type}</span>
       {/if}
       {#if origin}
         <span class="pkt-badge pkt-b-origin" data-origin={origin.cls}>{origin.label}</span>
+      {/if}
+      {#if enhancedPackets}
+        <span class="pkt-flow-marker">{packetFlow(entry).label}</span>
       {/if}
     </div>
   {:else}
@@ -251,7 +253,7 @@
     {height}
     {mobileBreakpoint}
     footer={rawPacketFooter}
-    class={newestFirst ? 'pkt-order-newest' : undefined}
+    class={newestFirst ? 'pkt-compact pkt-order-newest' : 'pkt-compact'}
   />
 </div>
 
@@ -487,6 +489,43 @@
   }
   :global(.log-viewer[data-mode='grid']) .pkt-distance {
     font-size: 0.8rem;
+  }
+
+  /* Two compact lines per desktop packet: metadata, then raw contents.
+     Scope this to packet viewers; System Logs keep their own layout. */
+  :global(.log-viewer.pkt-compact[data-mode='grid'] .log-grid-cell) {
+    padding: 4px 8px 2px;
+  }
+  :global(.log-viewer.pkt-compact[data-mode='grid'] .log-grid-footer) {
+    padding: 0 8px 4px;
+    border-bottom: none;
+  }
+  :global(.log-viewer.pkt-compact[data-mode='grid'] .log-grid-footer:not(:last-child)) {
+    border-bottom: 1px solid #000;
+  }
+  /* Narrow browser windows retain every field, wrapping only as needed. */
+  :global(.log-viewer.pkt-compact[data-mode='card'] .log-card) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    border-radius: 0;
+    border-bottom: none;
+  }
+  :global(.log-viewer.pkt-compact[data-mode='card'] .log-card + .log-card) {
+    border-top: 1px solid #000;
+  }
+  :global(.log-viewer.pkt-compact .log-card-primary) {
+    flex-basis: 100%;
+    gap: 4px 8px;
+    margin-bottom: 0;
+  }
+  :global(.log-viewer.pkt-compact .log-card-footer) {
+    flex-basis: 100%;
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
   }
 
   /* Direction-as-accent: paint a left border on each row/card driven by the

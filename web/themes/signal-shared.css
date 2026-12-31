@@ -17,10 +17,10 @@
   --gw-term-cursor: var(--color-primary);
   /* Include the complete timestamp, cell padding and flow accent at any UI scale. */
   --packet-time-width: max-content;
-  --packet-badge-width: clamp(200px, 18vw, 340px);
+  --packet-badge-width: max-content;
   --packet-address-width: minmax(13rem, 1fr);
   --packet-level-width: 88px;
-  --packet-channel-width: 108px;
+  --packet-channel-width: max-content;
   --packet-distance-width: 80px;
   --map-overlay-bg: var(--color-surface);
   --map-overlay-fg: var(--color-text);

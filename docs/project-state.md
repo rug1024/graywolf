@@ -371,6 +371,26 @@ Keine Laufzeitdatenbank oder gespeicherte Einstellungen ungefragt aendern.
   keine Tests, kein neuer Build. Ausgeliefert bleibt da7932b6.
   Android und MeshCom bleiben eingestellt.
 
+## Neuer Serverbuild freigegeben (31. Dezember 2026, abends)
+
+- Nutzerauftrag "bau mal": die bisherige Build-Sperre fuer die zuletzt
+  gesammelten Punkte ist aufgehoben. Ausgangsrevision 13964a27.
+- Umfang: bestaetigte kompakte APRS-Logansicht mit schwarzen Trennlinien,
+  About-Bereinigung und gemeinsames rotes Kleinbuchstaben-mod inklusive
+  Login. Vorhandene Funk-/KISS-/Routing-Funktionen und Einstellungen erhalten.
+- Upstream vor Beginn erneut geprueft: Main weiterhin bde16a17; neu sind
+  offener GPS-Datum-PR #723 und Wetteralter-Issue #722. Keine dieser oder
+  anderer unselektierter Aenderungen in diesen Build uebernehmen.
+- Nur Linux ARM64 / Raspi, inklusive TXT-Installationsanleitung und
+  Pruefsummen. Android-Workflows weiterhin disabled_manually, MeshCom aus.
+- Status: kompakte Logansicht implementiert. Lokal alle 621 Webtests und
+  Web-Produktionsbuild bestanden. Browserpruefung mit Mock-API in Signal
+  Light/Dark und graywolf bei 1540, 1280, 1120, 790 und 390 px: vollstaendige
+  Tags, 1-px-schwarze Linien, keine Eintragsabstaende, unveraenderte Schrift,
+  Sortierung und Paketinspektor. About-Bereinigung und gemeinsame mod-Grafik
+  auf Haupt-/Loginseite ebenfalls geprueft. Kein Funk-/Hardwaretest.
+  Nativer ARM64-Workflow folgt; noch kein neuer Build ausgeliefert.
+
 ## Verbindlicher Arbeitsablauf
 
 1. Zu Beginn diese Projektakte und AGENTS.md lesen. Nicht aus einer

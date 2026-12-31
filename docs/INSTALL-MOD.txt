@@ -61,9 +61,15 @@ Android wird nicht mehr gepflegt oder gebaut.
 Weitere Aenderungen in diesem Build
 ----------------------------------
 System Logs mit wechselnden Hintergruenden je ganzem Logeintrag.
-Maidenhead-Locator bei der Dashboard-Position, rotes Brush-MOD-Logo,
+Maidenhead-Locator bei der Dashboard-Position, rotes Brush-mod-Logo
+in Kleinbuchstaben auf Hauptansicht und Anmeldung,
 Mod-Uebersicht samt Sperrfunktionen auf About und je ein Anlagebutton
 fuer Actions / OTP Credentials.
+APRS Logs: kompakte Metadatenzeile mit RX RF / TX RF neben den Tags,
+direkt darunter das Rohpaket. Keine weissen Zwischenraeume; duenne schwarze
+Trennlinie zwischen ganzen Eintraegen. Schmale Browserfenster umbrechen
+vollstaendige Felder. Schriftgroesse und vorhandene RX-/TX-Farben erhalten.
+About ohne religioeses Zitat und ohne Updatepruefungs-Hinweis im Mod-Abschnitt.
 
 Unter General: Receive filters
 -----------------------------
