@@ -57,7 +57,6 @@
     <EmptyState class="creds-empty">
       <h3>No credentials yet</h3>
       <p>Add an authenticator-app credential, then bind it to an action that requires OTP.</p>
-      <Button variant="primary" class="actions-solid" onclick={onNew}>+ New Credential</Button>
     </EmptyState>
   {:else}
     <div class="table-wrapper">

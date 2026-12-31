@@ -233,6 +233,18 @@ Keine Laufzeitdatenbank oder gespeicherte Einstellungen ungefragt aendern.
 - Rein lokale Berechnung, keine externe API und keine Aenderung an den
   gespeicherten Stationskoordinaten. Bisher nur vorgemerkt, kein Buildauftrag.
 
+## Actions: doppelte Anlagebuttons entfernen (31. Dezember 2026)
+
+- Nutzerfreigabe: Die redundant angezeigten Buttons in leeren Listen entfernen.
+  New Action bleibt im Seitenkopf; New Credential bleibt am Abschnittskopf.
+  In den leeren Listen nur die bisherigen Erklaertexte anzeigen.
+- Die erhaltenen Buttons oeffnen weiterhin die vorhandenen Dialoge.
+  Keine Aenderung an Credentials, OTP-Pruefung oder Actions-Verarbeitung.
+- Dieser einzelne Oberflaechenpunkt darf jetzt im Quellcode angepasst werden.
+  Die anderen gesammelten Punkte bleiben vorgemerkt; kein Release-Build.
+- Status: im Quellcode umgesetzt; Svelte-Syntax und genau ein Anlagebutton
+  je Bereich geprueft. Kein Laufzeittest, kein Build und keine Auslieferung.
+
 ## Verbindlicher Arbeitsablauf
 
 1. Zu Beginn diese Projektakte und AGENTS.md lesen. Nicht aus einer
