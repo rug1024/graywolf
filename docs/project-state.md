@@ -113,6 +113,17 @@ Keine Laufzeitdatenbank oder gespeicherte Einstellungen ungefragt aendern.
 - Bestehende Vormerkung der System-Log-Wechselhintergruende bleibt erhalten.
   Heute nur sammeln und analysieren: keinen Server- oder Android-Build starten.
 
+## Logoauswahl vom 31. Dezember 2026 (fuer spaeteren Serverbuild)
+
+- Der Nutzer hat aus der gezeigten Grafik Variante 1 / BRUSH ausgewaehlt.
+- Bestehenden grauen Wolf und den Schriftzug graywolf erhalten; darunter
+  ein rotes, schraeg nach rechts ansteigendes MOD als Grafik, mit rauer
+  Pinselstruktur und rotem Unterstrich. Nicht Variante 2 / TAG oder 3 / BLOCK.
+- Fuer die Seitenleiste kompakt ausarbeiten, ohne unnoetig hohe Kopfzeile.
+  Die Auswahl ist vorgemerkt; Asset-Integration und Build noch nicht erfolgt.
+- Kleinere Kartenlabels und System-Log-Wechselhintergruende bleiben ebenfalls
+  vorgemerkt. Weiterhin nur sammeln, kein neuer Buildauftrag. Android bleibt aus.
+
 ## Verbindlicher Arbeitsablauf
 
 1. Zu Beginn diese Projektakte und AGENTS.md lesen. Nicht aus einer
